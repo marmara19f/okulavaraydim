@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kampüs otobüsleri</title>
-<meta name="description" content="Marmara Üniversitesi Maltepe kampüsünden kalkan otobüslerin saatleri ve Küçükyalı Metro ile Marmaray'dan kampüse canlı varışlar.">
+<meta name="description" content="Marmara Üniversitesi Maltepe kampüsünden kalkan otobüslerin saatleri ve Küçükyalı Metro ile Marmaray'dan kampüse canlı varışlar, yemekhane menüsü.">
 <meta name="theme-color" content="#1d3fe0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd21f'/%3E%3Crect x='7' y='5' width='18' height='20' rx='3'/%3E%3Crect x='9' y='9' width='14' height='8' fill='%236f93ad'/%3E%3Cpath d='M9 25h4v3H9zM19 25h4v3h-4z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -36,12 +36,14 @@ h1{font-size:15px;font-weight:600}
 .hero.kisa{min-height:0}.hero.kisa #h-ust{font-size:21px;line-height:1.15;font-weight:800;margin:0}.hero.kisa #h-dk{font-size:clamp(52px,17vw,76px);margin:8px 0 2px}
 #h-yer{font-size:16px;line-height:1.35;max-width:26ch}
 #bus text{font-family:Figtree,system-ui,sans-serif}
+#kase{width:clamp(96px,28vw,132px);height:auto;margin-bottom:16px}
 #bus{display:block;width:clamp(104px,31vw,150px);height:auto;margin-bottom:-6px}
 </style>
 <header><div class="in">
 <div class="top"><h1 id="baslik">Marmara Üniversitesi, Maltepe</h1><span id="clock" aria-label="İstanbul saati"></span></div>
 <div class="hero"><div aria-live="off"><p id="h-ust">En yakın otobüs</p><span id="h-hat"></span><div id="h-dk"></div><p id="h-yer"></p></div>
 <svg id="bus" viewBox="0 0 130 128" role="img" aria-label="Önden görünen, tabelasında 19F yazan sarı şehir otobüsü çizimi"><path d="M36 9L40 2H90L94 9Z" fill="#e9e6da" stroke="#121212" stroke-width="2"/><g fill="#121212"><rect x="21" y="110" width="17" height="18" rx="4"/><rect x="92" y="110" width="17" height="18" rx="4"/></g><path d="M27 8H103Q115 8 115.500 20L117 108Q117 117 108 117H22Q13 117 13 108L14.500 20Q15 8 27 8Z" fill="#ffc400" stroke="#121212" stroke-width="2.500"/><path d="M104 9.300Q113.800 10 114.200 20L115.700 108Q115.700 115.700 108 115.700H102Z" fill="#e5a800"/><path d="M29 12H101Q109.500 12 110 21L111 76Q111 83 104 83H26Q19 83 19 76L20 21Q20.500 12 29 12Z" fill="#141a20"/><path d="M25 36H105L106 73Q106 78 101 78H29Q24 78 24 73Z" fill="#34505f"/><path d="M40 36H63L46 78H29Q24 78 24 73V70Z" fill="#5f8496"/><text x="65" y="31" text-anchor="middle" font-family="Overpass,system-ui,sans-serif" font-weight="800" font-size="20" letter-spacing="1" fill="#ffb52e">19F</text><path d="M34 77Q50 74 62 66M70 77Q86 74 98 66" fill="none" stroke="#0b0e11" stroke-width="2" stroke-linecap="round"/><path d="M19 22H9Q6 22 6 26V34M111 22H121Q124 22 124 26V34" fill="none" stroke="#121212" stroke-width="3"/><g fill="#121212"><rect x="1" y="32" width="10" height="24" rx="4"/><rect x="119" y="32" width="10" height="24" rx="4"/></g><g fill="#141a20"><path d="M17 89H39Q42 89 41 92L39 99Q38 102 35 102H17Z"/><path d="M113 89H91Q88 89 89 92L91 99Q92 102 95 102H113Z"/></g><g fill="#fffdf0"><circle cx="33" cy="95.500" r="4"/><circle cx="23.500" cy="95.500" r="4"/><circle cx="97" cy="95.500" r="4"/><circle cx="106.500" cy="95.500" r="4"/></g><path d="M46 90H84" stroke="#b98500" stroke-width="2" stroke-linecap="round"/><path d="M14 106H116L115.800 109Q115.600 115.700 108 115.700H22Q14.400 115.700 14.200 109Z" fill="#2a2d30"/><rect x="50" y="102" width="30" height="8" rx="1.500" fill="#fff" stroke="#121212" stroke-width="1.500"/><path d="M51 103H54.500V109H51Z" fill="#1d4fa3"/></svg>
+<svg id="kase" viewBox="0 0 130 112" aria-hidden="true" hidden><path d="M46 34q-7-8 0-15t0-15M66 34q-7-8 0-15t0-15M86 34q-7-8 0-15t0-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M10 50H122Q122 86 88 100H44Q10 86 10 50Z" fill="#ffcf1f"/><path d="M96 50H122Q122 86 88 100H78Q98 84 96 50Z" fill="#e5a800"/><ellipse cx="66" cy="50" rx="56" ry="11" fill="#fff"/><ellipse cx="66" cy="51" rx="47" ry="7.500" fill="#e2603a"/><rect x="42" y="98" width="48" height="8" rx="4" fill="#e5a800"/></svg>
 </div></div></header>
 
 <style>
@@ -78,6 +80,12 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 .gun button{min-height:44px;text-align:center;border-radius:9px;font-size:15px}
 .gun [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0e133026;font-weight:800}
 .gun.iki{grid-template-columns:1fr 1fr;border-radius:18px;padding:5px;margin:0 0 6px}.gun.iki button{min-height:52px;border-radius:14px;font-size:15px;padding:4px;letter-spacing:-.01em}
+#hafta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#hafta button{min-height:62px;border-radius:14px;text-align:center;font-size:14px;color:var(--soft);line-height:1.2}
+#hafta b{display:block;font-size:21px;font-weight:800;color:var(--ink)}
+#hafta [aria-pressed=true],#hafta [aria-pressed=true] b{background:var(--sun);color:var(--ink)}
+#tabak{padding-top:8px}#tabak ul{list-style:none;margin:0;padding:0}#tabak li{border-bottom:1px solid var(--line);padding:15px 0;font-size:20px;font-weight:800;line-height:1.25}
+#tabak small{display:block;font-weight:400;font-size:16px;color:var(--soft);margin-top:4px}#tabak p{padding:20px 0 6px;font-weight:600}
 #bos{padding-top:22px}#bos h2{font-size:20px;line-height:1.2;font-weight:800;margin-bottom:4px}#bos p{font-size:15px;color:var(--soft);margin-bottom:12px}
 .cols{display:flex;overflow-x:auto;margin-bottom:12px;padding-bottom:6px}
 .cols div{flex:1 0 58px;max-width:80px;text-align:center}
@@ -88,7 +96,7 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 .not{color:var(--soft);font-size:14px;padding:16px 0 0}.not a{color:inherit}
 .not+.not{padding-top:8px}
 #alt{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:5}
-#alt div{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+#alt div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
 #alt button{min-height:52px;text-align:center;border-radius:14px;color:var(--soft)}
 #alt [aria-pressed=true]{background:var(--blue);color:#fff;font-weight:800}
 </style>
@@ -97,6 +105,8 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 <div class="gun iki" id="yer" role="group" aria-label="Nereden" hidden><button data-yer2="metro">Küçükyalı Metro</button><button data-yer2="marmaray">Küçükyalı Marmaray</button></div>
 <div id="liste"></div>
 <section id="bos" hidden></section>
+<section id="yemek" hidden><div class="gun" id="tur" role="group" aria-label="Menü"><button data-tur="normal">Normal</button><button data-tur="vejetaryen">Vejetaryen</button><button data-tur="vegan">Vegan</button></div><div id="hafta" role="group" aria-label="Gün"></div><div id="tabak"></div>
+<p class="not">Üniversitenin yayınladığı genel haftalık liste. Kampüse göre farklılık olabilir. <a href="https://sks.marmara.edu.tr/yemek">Resmi liste</a></p></section>
 <div id="n-okul"><p class="not">Saatler İETT'nin planlanan kalkışlarıdır (24 Aralık 2026), canlı konum değildir. Resmi tatillerde farklı olabilir. Kalkış durağı: Atatürk Eğitim, İktisat ve İşletme Fakültesi.</p>
 <p class="not">Düz 17L'nin kalkış yeri burası olmadığı için kesin saat veremiyoruz.</p></div>
 <div id="n-canli"><!--ORNEK--></div>
@@ -105,10 +115,10 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 <div id="n-marmaray"><p class="not">Durak: Gümüşçü Sokak, kampüs yönü. Dakikalar İETT'nin canlı tahminidir. Sabah 07:00 ve akşam 19:30'da Bostancı'dan kalkan düz 17L kampüse girmez.</p>
 <p class="not">17L-3 de kampüse döner, ama ona karşı taraftaki Gümüşçü Sokak durağından binilir. O durakta Bostancı'ya giden 17L de durduğu için burada gösteremiyoruz.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=227312&amp;stationname=G%C3%9CM%C3%9C%C5%9E%C3%87%C3%9C%20SOKAK-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
-<p class="not">Bu sayfa İETT'nin veya üniversitenin resmi sayfası değildir. Resmi tarifeler: <a href="https://iett.istanbul/RouteDetail?hkod=KM41">KM41</a>, <a href="https://iett.istanbul/RouteDetail?hkod=KM45">KM45</a>, <a href="https://iett.istanbul/RouteDetail?hkod=17L">17L</a>.</p>
+<p class="not" id="n-iett">Bu sayfa İETT'nin veya üniversitenin resmi sayfası değildir. Resmi tarifeler: <a href="https://iett.istanbul/RouteDetail?hkod=KM41">KM41</a>, <a href="https://iett.istanbul/RouteDetail?hkod=KM45">KM45</a>, <a href="https://iett.istanbul/RouteDetail?hkod=17L">17L</a>.</p>
 </main>
 <dialog id="panel" aria-labelledby="p-bas"><div class="bas"><h2 id="p-bas">Nereye gidiyorsun?</h2><button id="kapat" aria-label="Kapat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div><div id="yerler"></div></dialog>
-<nav id="alt" aria-label="Yön"><div class="in"><button data-yon="okul">Kampüsten</button><button data-yon="metro">Kampüse</button></div></nav>
+<nav id="alt" aria-label="Yön"><div class="in"><button data-yon="okul">Kampüsten</button><button data-yon="metro">Kampüse</button><button data-yon="yemek">Yemekhane</button></div></nav>
 
 <script>
 {
@@ -147,8 +157,10 @@ const tarih=new Intl.DateTimeFormat("tr",{timeZone:"Europe/Istanbul",weekday:"lo
 const now=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return{wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m:+p.hour*60+ +p.minute}};
 const oku=k=>{try{return localStorage.getItem(k)}catch{return null}},yaz=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
-let to=TO.some(t=>t[0]==oku("kampus-nereye"))?oku("kampus-nereye"):"",yon=oku("kampus-yon")=="metro"?"metro":"okul",yer=oku("kampus-yer")=="marmaray"?"marmaray":"metro",acik="",gun=0,yeniAcildi=false;
+let to=TO.some(t=>t[0]==oku("kampus-nereye"))?oku("kampus-nereye"):"",yon=["metro","yemek"].includes(oku("kampus-yon"))?oku("kampus-yon"):"okul",yer=oku("kampus-yer")=="marmaray"?"marmaray":"metro",acik="",gun=0,yeniAcildi=false;
 const bekle={},son={},denendi={};
+let tur=["vejetaryen","vegan"].includes(oku("kampus-tur"))?oku("kampus-tur"):"normal",secGun="",menu=null;
+try{menu=JSON.parse(oku("kampus-menu"))}catch{}
 const sirada=(id,n,c)=>{const r=[];for(let d=0;d<8&&r.length<n;d++)for(const t of trips[typ((c.wd+d)%7)])if(t.bus==id&&(d||t.m>=c.m)){r.push({d,m:t.m});if(r.length==n)break}return r};
 const gunAdi=(d,c)=>d==0?"bugün":d==1?"yarın":WD[(c.wd+d)%7];
 
@@ -193,17 +205,34 @@ function okula(c){
   hero(l[0].hat,dkYaz(l[0].dk),`Küçükyalı ${mar?"Marmaray":"Metro"}'dan kampüse, ${l[0].saat}. ${nt(l[0])}`);
   $("liste").innerHTML=l.slice(1).map(x=>`<div class="oge"><div class="sat duz"><b>${esc(x.hat)}</b><span class="yer">${nt(x)||"Kampüse"}</span><span class="ne">${x.dk?x.dk+" dk":"Şimdi"}<small>${esc(x.saat)}</small></span></div></div>`).join("");
 }
+// --- Yemekhane menüsü ---
+const isoGun=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"});
+const gunYaz=(t,o)=>new Intl.DateTimeFormat("tr",{timeZone:"UTC",...o}).format(new Date(t+"T12:00:00Z"));
+function yemek(){
+  const bugun=isoGun.format(new Date()),g=menu?.menu?.[tur]??[],yakin=g.find(x=>x.tarih>=bugun)?.tarih??"",t=g.some(x=>x.tarih==secGun)?secGun:yakin;
+  hero("",t?gunYaz(t,{day:"numeric",month:"long",weekday:"long"}):"Yemekhane menüsü",t==bugun?"Bugünün menüsü":t?"Yemekhane menüsü":"",1);
+  for(const b of $("tur").children)b.setAttribute("aria-pressed",b.dataset.tur==tur);
+  $("hafta").innerHTML=g.map(x=>`<button data-tarih="${esc(x.tarih)}" aria-pressed="${x.tarih==t}">${gunYaz(x.tarih,{weekday:"short"})}<b>${gunYaz(x.tarih,{day:"numeric"})}</b></button>`).join("");
+  const s=g.find(x=>x.tarih==t);
+  $("tabak").innerHTML=s?`<ul>${s.yemek.map(y=>`<li>${esc(y.ad)}${y.alt?`<small>ya da ${esc(y.alt)}</small>`:""}</li>`).join("")}</ul>`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
+}
+async function menuAl(){
+  if(!CANLI||yon!="yemek"||document.hidden||bekle.menu||son.menu&&Date.now()-son.menu<18e5)return;
+  bekle.menu=true;
+  try{const c=await fetch(CANLI+"?menu=1",{signal:AbortSignal.timeout(12000)}),v=await c.json();if(!c.ok||!v.menu?.normal)throw 0;menu={menu:v.menu};son.menu=Date.now();yaz("kampus-menu",JSON.stringify(menu))}catch{}
+  bekle.menu=false;denendi.menu=true;if(yon=="yemek")ciz(1);
+}
 let sonCiz="";
 function ciz(zorla){
   const c=now(),k=c.wd+"-"+c.m;if(!zorla&&k==sonCiz)return;sonCiz=k;
-  const e=document.activeElement?.dataset??{},ey=e.hat?`[data-hat="${e.hat}"]`:e.gun?`[data-gun="${e.gun}"]`:"",kay=document.querySelector(".cols")?.scrollLeft;
-  $("clock").textContent=hm(c.m);$("clock").hidden=yon!="metro";
-  const m=yon=="metro";$("baslik").textContent=m?"Kampüse giden otobüsler":"Marmara Üniversitesi, Maltepe";
-  document.querySelector(".hero").classList.toggle("kisa",!m);$("sec").hidden=$("n-okul").hidden=m;$("yer").hidden=$("n-canli").hidden=!m;
+  const e=document.activeElement?.dataset??{},ey=e.hat?`[data-hat="${e.hat}"]`:e.tarih?`[data-tarih="${e.tarih}"]`:e.gun?`[data-gun="${e.gun}"]`:"",kay=document.querySelector(".cols")?.scrollLeft;
+  $("clock").textContent=hm(c.m);$("clock").hidden=yon=="okul";
+  const m=yon=="metro",ye=yon=="yemek";$("baslik").textContent=m?"Kampüse giden otobüsler":ye?"Yemekhane":"Marmara Üniversitesi, Maltepe";
+  document.querySelector(".hero").classList.toggle("kisa",yon=="okul");$("sec").hidden=$("n-okul").hidden=yon!="okul";$("liste").hidden=ye;$("yemek").hidden=!ye;$("bus").style.display=ye?"none":"";$("kase").toggleAttribute("hidden",!ye);$("n-iett").hidden=ye;$("yer").hidden=$("n-canli").hidden=!m;
   $("n-metro").hidden=!m||yer!="metro";$("n-marmaray").hidden=!m||yer!="marmaray";if(!m)$("bos").hidden=true;
   for(const b of $("yer").children)b.setAttribute("aria-pressed",b.dataset.yer2==yer);
   for(const b of document.querySelectorAll("[data-yon]"))b.setAttribute("aria-pressed",b.dataset.yon==yon);
-  m?okula(c):okul(c);
+  ye?yemek():m?okula(c):okul(c);
   // Otobüsün tabelası: kampüsten sekmesinde en son basılan hat, kampüse sekmesinde en yakın otobüs, yoksa 19F
   const tab=(m?dokundu&&enYakin:sonHat)||"19F",ty=$("bus").querySelector("text");
   ty.textContent=tab;ty.setAttribute("font-size",tab.length>5?18:20);ty.setAttribute("letter-spacing",tab.length>5?0:1);
@@ -236,10 +265,12 @@ $("liste").onclick=e=>{
   else if(h){const id=h.dataset.hat;sonHat=id;acik=acik==id?"":id;if(acik){const c=now();gun=typ((c.wd+sirada(id,1,c)[0].d)%7);yeniAcildi=true}ciz(1)}
 };
 $("yer").onclick=e=>{const b=e.target.closest("button");if(!b)return;dokundu=true;yer=b.dataset.yer2;yaz("kampus-yer",yer);yeniAcildi=true;ciz(1);al()};
-$("alt").onclick=e=>{const b=e.target.closest("[data-yon]");if(!b)return;dokundu=true;yon=b.dataset.yon;yaz("kampus-yon",yon);yeniAcildi=true;ciz(1);scrollTo(0,0);al()};
-ciz(1);al();
+$("tur").onclick=e=>{const b=e.target.closest("button");if(!b)return;tur=b.dataset.tur;yaz("kampus-tur",tur);ciz(1)};
+$("hafta").onclick=e=>{const b=e.target.closest("[data-tarih]");if(!b)return;secGun=b.dataset.tarih;ciz(1)};
+$("alt").onclick=e=>{const b=e.target.closest("[data-yon]");if(!b)return;dokundu=true;yon=b.dataset.yon;yaz("kampus-yon",yon);yeniAcildi=true;ciz(1);scrollTo(0,0);al();menuAl()};
+ciz(1);al();menuAl();
 setInterval(()=>ciz(yon=="metro"),10000);setInterval(al,30000);
-document.addEventListener("visibilitychange",()=>{ciz();al()});
+document.addEventListener("visibilitychange",()=>{ciz();al();menuAl()});
 }
 </script>
 </body></html>
