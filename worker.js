@@ -65,28 +65,91 @@ const cevap = (veri, status, sure) => new Response(JSON.stringify(veri), {
   },
 });
 
+// --- Yemek oylama (1-10) ---
+// Cloudflare D1 veritabanı DB adıyla bağlanınca çalışır; bağlı değilse site oylamayı göstermez.
+// Saklanan: tarih, yemek adı, puan ve tarayıcının ürettiği rastgele numara. IP veya isim tutulmaz.
+const OY_SAATI = 11; // o günün oylaması saat 11.00'de açılır
+let tabloHazir = false;
+async function tablo(db) {
+  if (tabloHazir) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS oy (tarih TEXT NOT NULL, ad TEXT NOT NULL, kisi TEXT NOT NULL, puan INTEGER NOT NULL, PRIMARY KEY (tarih, ad, kisi)) WITHOUT ROWID").run();
+  tabloHazir = true;
+}
+const istanbul = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { gun: `${p.year}-${p.month}-${p.day}`, saat: +p.hour };
+};
+async function menuGetir(istek, ctx) {
+  const anahtar = new Request(new URL("/menu", istek.url));
+  const hazir = await caches.default.match(anahtar);
+  if (hazir) return hazir;
+  const r = await fetch(SKS, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("kaynak " + r.status);
+  const c = cevap({ zaman: Date.now(), menu: menuAyikla(await r.text()) }, 200, 1800);
+  ctx.waitUntil(caches.default.put(anahtar, c.clone()));
+  return c;
+}
+async function oylar(istek, env, ctx) {
+  const anahtar = new Request(new URL("/oylar", istek.url));
+  const hazir = await caches.default.match(anahtar);
+  if (hazir) return hazir;
+  await tablo(env.DB);
+  const ilk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const { results } = await env.DB.prepare("SELECT tarih, ad, AVG(puan) AS ort, COUNT(*) AS n FROM oy WHERE tarih >= ? GROUP BY tarih, ad").bind(ilk).all();
+  const o = {};
+  for (const s of results) (o[s.tarih] ??= {})[s.ad] = [Math.round(s.ort * 10) / 10, s.n];
+  const c = cevap({ oylar: o }, 200, 30);
+  ctx.waitUntil(caches.default.put(anahtar, c.clone()));
+  return c;
+}
+async function oyVer(istek, env, ctx) {
+  const metin = await istek.text();
+  if (metin.length > 500) return cevap({ hata: "geçersiz oy" }, 400, 0);
+  let v;
+  try { v = JSON.parse(metin); } catch { return cevap({ hata: "geçersiz oy" }, 400, 0); }
+  const { tarih, ad, puan, kisi } = v ?? {};
+  if (!Number.isInteger(puan) || puan < 1 || puan > 10 || typeof ad !== "string" || !/^[0-9a-f-]{36}$/.test(kisi)) return cevap({ hata: "geçersiz oy" }, 400, 0);
+  const s = istanbul();
+  if (!(tarih < s.gun || (tarih === s.gun && s.saat >= OY_SAATI))) return cevap({ hata: "oylama henüz açılmadı" }, 403, 0);
+  // Yalnızca yayınlanan menüdeki yemeklere oy verilebilir.
+  const { menu } = await (await menuGetir(istek, ctx)).json();
+  if (!Object.values(menu).flat().some(g => g.tarih === tarih && g.yemek.some(y => y.ad === ad || y.alt === ad))) return cevap({ hata: "bu yemek menüde yok" }, 400, 0);
+  await tablo(env.DB);
+  await env.DB.prepare("INSERT INTO oy (tarih, ad, kisi, puan) VALUES (?, ?, ?, ?) ON CONFLICT (tarih, ad, kisi) DO UPDATE SET puan = excluded.puan").bind(tarih, ad, kisi, puan).run();
+  const t = await env.DB.prepare("SELECT AVG(puan) AS ort, COUNT(*) AS n FROM oy WHERE tarih = ? AND ad = ?").bind(tarih, ad).first();
+  return cevap({ sonuc: [Math.round(t.ort * 10) / 10, t.n] }, 200, 0);
+}
+
 export default {
   async fetch(istek, env, ctx) {
-    if (istek.method !== "GET") return cevap({ hata: "yalnızca GET" }, 405, 0);
     const soru = new URL(istek.url).searchParams;
-    const menuMu = soru.has("menu");
-    const durak = menuMu ? "menu" : soru.get("durak") || "metro";
+    if (soru.has("oy") || soru.has("oylar")) {
+      if (!env.DB) return cevap({ hata: "oylama kapalı" }, 503, 0);
+      try {
+        if (istek.method === "POST" && soru.has("oy")) return await oyVer(istek, env, ctx);
+        if (istek.method === "GET" && soru.has("oylar")) return await oylar(istek, env, ctx);
+      } catch (e) {
+        return cevap({ hata: "oylama şu an çalışmıyor" }, 502, 0);
+      }
+    }
+    if (istek.method !== "GET") return cevap({ hata: "yalnızca GET" }, 405, 0);
+    if (soru.has("menu")) {
+      try { return await menuGetir(istek, ctx); } catch (e) { return cevap({ hata: "menü alınamadı" }, 502, 0); }
+    }
+    const durak = soru.get("durak") || "metro";
     const kod = DURAKLAR.get(durak);
-    if (!kod && !menuMu) return cevap({ hata: "bilinmeyen durak" }, 400, 0);
+    if (!kod) return cevap({ hata: "bilinmeyen durak" }, 400, 0);
     const anahtar = new Request(new URL("/" + durak, istek.url));
     const hazir = await caches.default.match(anahtar);
     if (hazir) return hazir;
     try {
-      const r = await fetch(menuMu ? SKS : kaynak(kod), { signal: AbortSignal.timeout(8000) });
-      if (!r.ok) throw new Error("kaynak " + r.status);
-      const metin = await r.text();
-      const c = menuMu
-        ? cevap({ zaman: Date.now(), menu: menuAyikla(metin) }, 200, 1800)
-        : cevap({ durak, zaman: Date.now(), otobusler: ayikla(metin) }, 200, SANIYE);
+      const r = await fetch(kaynak(kod), { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error("İETT " + r.status);
+      const c = cevap({ durak, zaman: Date.now(), otobusler: ayikla(await r.text()) }, 200, SANIYE);
       ctx.waitUntil(caches.default.put(anahtar, c.clone()));
       return c;
     } catch (e) {
-      return cevap({ hata: menuMu ? "menü alınamadı" : "canlı bilgi alınamadı" }, 502, 0);
+      return cevap({ hata: "canlı bilgi alınamadı" }, 502, 0);
     }
   },
 };
