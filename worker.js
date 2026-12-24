@@ -1,8 +1,10 @@
-// Kampüse gelinen üç durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
+// Kampüse gelinen dört durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK, Haydar Aliyev KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
 // Yemekhane menüsü de adres/?menu=1 ile Marmara SKS sayfasından alınır.
-// Yalnızca bu duraklar sorulabilir: adres/?durak=metro, ?durak=marmaray, ?durak=kyk
-const DURAKLAR = new Map([["metro", "291622"], ["marmaray", "227312"], ["kyk", "213883"]]);
+// Yalnızca bu duraklar sorulabilir: adres/?durak=metro, ?durak=marmaray, ?durak=kyk, ?durak=aliyev
+const DURAKLAR = new Map([["metro", "291622"], ["marmaray", "227312"], ["kyk", "213883"], ["aliyev", "290591"]]);
+// Haydar Aliyev durağından 19F de geçer ama kampüse girmez; orada yalnızca KM41 (KM41-1) gösterilir.
+const SUZ = { aliyev: /^KM41/ };
 const kaynak = kod => `https://iett.istanbul/tr/RouteStation/GetStationInfo?dcode=${kod}&langid=1`;
 const SANIYE = 20; // İETT'yi yormamak için aynı cevap bu kadar süre tekrar kullanılır
 
@@ -145,7 +147,7 @@ export default {
     try {
       const r = await fetch(kaynak(kod), { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error("İETT " + r.status);
-      const c = cevap({ durak, zaman: Date.now(), otobusler: ayikla(await r.text()) }, 200, SANIYE);
+      const c = cevap({ durak, zaman: Date.now(), otobusler: ayikla(await r.text()).filter(x => !SUZ[durak] || SUZ[durak].test(x.hat)) }, 200, SANIYE);
       ctx.waitUntil(caches.default.put(anahtar, c.clone()));
       return c;
     } catch (e) {
