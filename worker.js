@@ -1,7 +1,8 @@
-// Küçükyalı Metro (okul yönü) durağının canlı varış bilgisini İETT'den alıp siteye ileten aracı.
+// Okul yönündeki iki durağın (Küçükyalı Metro ve Marmaray) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
-const DURAK = "291622";
-const KAYNAK = `https://iett.istanbul/tr/RouteStation/GetStationInfo?dcode=${DURAK}&langid=1`;
+// Yalnızca bu iki durak sorulabilir: adres/?durak=metro veya adres/?durak=marmaray
+const DURAKLAR = new Map([["metro", "291622"], ["marmaray", "227312"]]);
+const kaynak = kod => `https://iett.istanbul/tr/RouteStation/GetStationInfo?dcode=${kod}&langid=1`;
 const SANIYE = 20; // İETT'yi yormamak için aynı cevap bu kadar süre tekrar kullanılır
 
 const duz = s => s
@@ -42,13 +43,16 @@ const cevap = (veri, status, sure) => new Response(JSON.stringify(veri), {
 export default {
   async fetch(istek, env, ctx) {
     if (istek.method !== "GET") return cevap({ hata: "yalnızca GET" }, 405, 0);
-    const anahtar = new Request(new URL("/metro", istek.url));
+    const durak = new URL(istek.url).searchParams.get("durak") || "metro";
+    const kod = DURAKLAR.get(durak);
+    if (!kod) return cevap({ hata: "bilinmeyen durak" }, 400, 0);
+    const anahtar = new Request(new URL("/" + durak, istek.url));
     const hazir = await caches.default.match(anahtar);
     if (hazir) return hazir;
     try {
-      const r = await fetch(KAYNAK, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(kaynak(kod), { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error("İETT " + r.status);
-      const c = cevap({ zaman: Date.now(), otobusler: ayikla(await r.text()) }, 200, SANIYE);
+      const c = cevap({ durak, zaman: Date.now(), otobusler: ayikla(await r.text()) }, 200, SANIYE);
       ctx.waitUntil(caches.default.put(anahtar, c.clone()));
       return c;
     } catch (e) {
