@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kampüs otobüsleri</title>
+<meta name="description" content="Marmara Üniversitesi Maltepe kampüsünden kalkan otobüslerin saatleri ve Küçükyalı Metro'dan okula canlı varışlar.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd21f'/%3E%3Crect x='7' y='5' width='18' height='20' rx='3'/%3E%3Crect x='9' y='9' width='14' height='8' fill='%236f93ad'/%3E%3Cpath d='M9 25h4v3H9zM19 25h4v3h-4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#faf6ea;--ink:#121212;--soft:#5c5c58;--line:#d9d9d3;--sun:#ffd21f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:0}
+p{margin:0;max-width:68ch}
+button{font:600 16px/1.2 Overpass,system-ui,sans-serif;color:inherit;background:none;border:1.5px solid currentColor;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #0a55c4;outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sun);color:#121212;padding:24px 0 0;border-bottom:4px solid #121212}.mid{padding:24px 0 20px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end}
+.top>div:first-child{flex:1 1 320px;padding-bottom:20px}
+.top p{margin-top:8px}
+#clock{font-size:clamp(32px,6vw,48px);font-weight:800;line-height:1.05}
+.side{display:flex;align-items:end;gap:24px}#clock{padding-bottom:18px}#bus{display:block;width:128px;height:auto;flex:none}@media(max-width:600px){.top>div:first-child{padding-bottom:0}.side{flex:1 1 100%;justify-content:space-between}#bus{width:108px}}.lab{font-weight:600;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button[aria-pressed=true]{background:#121212;color:#fff;border-color:#121212}
+#board{margin-top:20px;border-top:2px solid #121212}
+.row{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1.5px solid #12121255}
+.row{cursor:pointer}.code span{display:block;line-height:1;transform:translateY(.15em)}
+@supports (text-box:trim-both cap alphabetic){.code span{text-box:trim-both cap alphabetic;transform:none}}
+.row .code{border:0;padding:0;font-size:22px;font-weight:800;white-space:nowrap;align-self:center;display:grid;place-items:center;width:100%;height:56px;background:var(--sun);border-radius:6px}
+.row .to{font-weight:600;line-height:1.3}
+.row .then{font-size:15px}
+.row .when{text-align:right;line-height:1.1}
+.row .when b{font-size:clamp(26px,5vw,34px);font-weight:800;white-space:nowrap}
+.row .when span{display:block;font-size:15px;margin-top:3px}
+@media(max-width:480px){.row{grid-template-columns:86px minmax(0,1fr) auto;gap:4px 12px}.row .code{font-size:18px}}
+#yon{display:flex;padding-top:14px}
+#yon button{flex:1;max-width:260px;border-radius:0}#yon button:first-child{border-radius:6px 0 0 6px;border-right:0}#yon button:last-child{border-radius:0 6px 6px 0}
+#yon button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#m-liste{margin-top:12px;border-top:2px solid #121212}#m-liste:empty{display:none}#m-liste .row{cursor:default}
+.hint{color:var(--soft);font-size:15px;margin-top:12px}
+@media(max-width:600px){
+header{padding-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:end}
+.side{display:contents}.wide{display:none}
+h1{font-size:26px}.top p{margin-top:4px;font-size:15px}
+#clock{grid-column:1;font-size:30px;padding:6px 0 10px}
+#bus{grid-column:2;grid-row:1/3;width:104px}
+.mid{padding:14px 0 12px}
+#to{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#to button{font-size:14px;padding:4px 6px}
+#line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,4vw));padding:3px max(16px,4vw)}
+#line::-webkit-scrollbar{display:none}
+#line button{flex:none}
+#board{margin-top:11px}
+.row{grid-template-columns:80px minmax(0,1fr) auto;padding:9px 0}
+.row .to{font-size:15px;line-height:1.25}.row .then{font-size:14px}
+.row .when b{font-size:25px}.row .when span{font-size:14px}
+.row:active{background:#ffd21f33}
+#day button{flex:1}
+#day{width:100%}
+.info{padding:0 0 28px}
+}
+</style>
+<header><div class="in">
+<div class="top"><div><h1 id="h1">Kampüsten kalkan otobüsler</h1><p>Marmara Üniversitesi, Maltepe</p></div><div class="side"><div id="clock" aria-label="İstanbul saati"></div><svg id="bus" viewBox="0 0 130 128" role="img" aria-label="Önden görünen, tabelasında 19F yazan sarı şehir otobüsü çizimi"><path d="M36 9L40 2H90L94 9Z" fill="#e9e6da" stroke="#121212" stroke-width="2"/><g fill="#121212"><rect x="21" y="110" width="17" height="18" rx="4"/><rect x="92" y="110" width="17" height="18" rx="4"/></g><path d="M27 8H103Q115 8 115.500 20L117 108Q117 117 108 117H22Q13 117 13 108L14.500 20Q15 8 27 8Z" fill="#ffc400" stroke="#121212" stroke-width="2.500"/><path d="M104 9.300Q113.800 10 114.200 20L115.700 108Q115.700 115.700 108 115.700H102Z" fill="#e5a800"/><path d="M29 12H101Q109.500 12 110 21L111 76Q111 83 104 83H26Q19 83 19 76L20 21Q20.500 12 29 12Z" fill="#141a20"/><path d="M25 36H105L106 73Q106 78 101 78H29Q24 78 24 73Z" fill="#34505f"/><path d="M40 36H63L46 78H29Q24 78 24 73V70Z" fill="#5f8496"/><text x="65" y="31" text-anchor="middle" font-family="Overpass,system-ui,sans-serif" font-weight="800" font-size="20" letter-spacing="1" fill="#ffb52e">19F</text><path d="M34 77Q50 74 62 66M70 77Q86 74 98 66" fill="none" stroke="#0b0e11" stroke-width="2" stroke-linecap="round"/><path d="M19 22H9Q6 22 6 26V34M111 22H121Q124 22 124 26V34" fill="none" stroke="#121212" stroke-width="3"/><g fill="#121212"><rect x="1" y="32" width="10" height="24" rx="4"/><rect x="119" y="32" width="10" height="24" rx="4"/></g><g fill="#141a20"><path d="M17 89H39Q42 89 41 92L39 99Q38 102 35 102H17Z"/><path d="M113 89H91Q88 89 89 92L91 99Q92 102 95 102H113Z"/></g><g fill="#fffdf0"><circle cx="33" cy="95.500" r="4"/><circle cx="23.500" cy="95.500" r="4"/><circle cx="97" cy="95.500" r="4"/><circle cx="106.500" cy="95.500" r="4"/></g><path d="M46 90H84" stroke="#b98500" stroke-width="2" stroke-linecap="round"/><path d="M14 106H116L115.800 109Q115.600 115.700 108 115.700H22Q14.400 115.700 14.200 109Z" fill="#2a2d30"/><rect x="50" y="102" width="30" height="8" rx="1.500" fill="#fff" stroke="#121212" stroke-width="1.500"/><path d="M51 103H54.500V109H51Z" fill="#1d4fa3"/></svg></div></div>
+</div></header><nav class="in" id="yon" aria-label="Yön"><button data-v="okul">Okuldan</button><button data-v="metro">Metrodan okula</button></nav>
+<section class="mid" id="s-metro" hidden><div class="in">
+<h2>Küçükyalı Metro'dan okula</h2>
+<p class="hint" id="m-durum" role="status"></p>
+<div id="m-liste"></div>
+<p class="hint">Süreler İETT'nin canlı tahminidir. KM41-2 burada KM41 olarak görünebilir. Hafta içi 16:46 ile 18:30 arasında okuldan kalkan bazı KM41-2'ler metroda biter, binerken okula gidip gitmediğini sor.</p>
+<p class="hint"><a href="https://iett.istanbul/StationDetail?dkod=291622&amp;stationname=K%C3%9C%C3%87%C3%9CKYALI%20METRO-Maltepe">Durağı İETT'nin sitesinde aç</a></p>
+</div></section>
+<div id="s-okul">
+<section class="mid"><div class="in">
+<div class="lab" id="lab-to">Nereye gidiyorsun?</div>
+<div class="pick" id="to" role="group" aria-labelledby="lab-to"></div>
+<div id="board"></div>
+<p class="hint">Tüm saatlerini görmek için hatta dokun. Saatler planlanan kalkışlardır, canlı konum değildir.</p>
+</div></section>
+
+<style>
+main{padding:4px 0 0}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:10px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+details[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+summary h2{font-size:21px}summary:focus-visible{outline:3px solid #0a55c4;outline-offset:2px}main{scroll-margin-top:0}
+details+details{border-top:1px solid var(--line)}
+details>:last-child{margin-bottom:28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-bottom:8px}
+main .pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sum{color:var(--soft);margin:12px 0 16px}
+#line{margin-top:12px}[hidden]{display:none!important}#table{display:flex;overflow-x:auto;padding-bottom:10px}.hr{flex:1 0 58px;max-width:84px;border-right:1px solid var(--line)}.hr:last-child{border-right:0}
+.hr h3{margin:0 0 6px;font-size:18px;line-height:40px;font-weight:800;text-align:center;border-bottom:2px solid var(--ink)}
+.hr ul{list-style:none;margin:0;padding:0;}
+.hr li{border-radius:5px;margin:0 4px;line-height:30px;text-align:center;font-size:18px;white-space:nowrap}.hr small{font-size:13px;font-weight:800;margin-left:2px}li.gone{color:#8a8a83}li.next{background:var(--sun);font-weight:800}#past{margin:0 0 14px}
+#none{padding:20px 0;font-weight:600}
+</style>
+<main><div class="in">
+<details id="d-saat"><summary><h2>Tüm saatler</h2></summary>
+<div class="bar"><div class="pick" id="day" role="group" aria-label="Gün"></div></div>
+<div class="pick" id="line" role="group" aria-label="Hat"></div>
+<p id="sum" aria-live="polite"></p>
+<button id="past" hidden></button>
+<div id="table"></div>
+</details>
+<details id="d-hat"><summary><h2>Hangi numara nereye gider</h2></summary>
+<dl id="routes"></dl>
+</details>
+</div></main>
+</div>
+
+<style>
+.info{padding:0 0 40px}.info details{border-top:1px solid var(--line)}
+dl{margin:0 0 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+dt{font-weight:800;font-size:20px}dd{margin:2px 0 0}
+.info p+p{margin-top:12px}
+</style>
+<section class="info"><div class="in">
+<details id="d-not"><summary><h2>Bilmen gerekenler</h2></summary>
+<p>Okuldan kalkış saatleri planlanan saatlerdir, otobüsün canlı konumu değildir. İETT'nin sitesinden 24 Aralık 2026'da alındı. Tarife değişirse bu sayfa kendiliğinden güncellenmez.</p>
+<p>Kalkış durağı: Atatürk Eğitim, İktisat ve İşletme Fakültesi. Mühendislik ve Teknoloji Fakültesi durağına birkaç dakika sonra gelir; KM41-1 o duraktan geçmez.</p>
+<p>Düz 17L'nin (17L-1 ve 17L-3 dışındaki seferler) kalkış yeri İETT'ye göre burası olmadığı için kesin saat veremiyoruz.</p>
+<p>Resmi tatillerde ve ara tatilde seferler farklı olabilir. Resmi tarifeler: <a href="https://iett.istanbul/RouteDetail?hkod=KM41">KM41</a>, <a href="https://iett.istanbul/RouteDetail?hkod=KM45">KM45</a>, <a href="https://iett.istanbul/RouteDetail?hkod=17L">17L</a>. Bu sayfa İETT'nin veya üniversitenin resmi sayfası değildir.</p>
+</details>
+</div></section>
+
+<script>
+{
+// CANLI: canlı bilgiyi getiren Cloudflare Worker adresi (kodu worker.js)
+const CANLI="https://okulavaraydim.marmara19f.workers.dev";
+// İETT tarifesi: [hafta içi, cumartesi, pazar]. Parantez içi İETT'nin sefer işareti.
+const RAW={
+KM41:["06:00 06:15 06:30 06:44(-1) 06:45 07:00 07:01(-1) 07:10 07:14(-1) 07:15(-2) 07:19(-2) 07:21 07:23(-2) 07:26(-2) 07:29(-2) 07:31(-1) 07:32 07:33(-2) 07:36(-2) 07:39(-2) 07:42(-2) 07:43 07:44(-1) 07:45(-2) 07:48(-2) 07:51(-2) 07:54(-2) 07:55 07:57(-2) 08:00(-2) 08:01(-1) 08:03(-2) 08:06(-2) 08:07 08:09(-2) 08:12(-2) 08:14(-1) 08:15(-2) 08:18(-2) 08:19 08:21(-2) 08:24(-2) 08:27(-2) 08:29 08:30(-2) 08:31(-1) 08:33(-2) 08:36(-2) 08:39(-2) 08:41(-2) 08:42 08:44(-2) 08:45(-1) 08:46(-2) 08:48(-2) 08:50(-2) 08:52(-2) 08:54(-2) 08:55 08:56(-2) 08:58(-2) 08:59(-1) 09:00(-2) 09:02(-2) 09:04(-2) 09:06(-2) 09:07 09:08(-2) 09:11(-2) 09:13(-2) 09:15(-1) 09:16(-2) 09:19(-2) 09:20 09:22(-2) 09:25(-2) 09:28(-2) 09:30(-1) 09:31(-2) 09:32 09:34(-2) 09:37(-2) 09:40(-2) 09:43(-2) 09:45 09:46(-1) 09:47(-2) 09:49(-2) 09:52(-2) 09:55(-2) 09:58(-2) 09:59 10:00(-1) 10:01(-2) 10:04(-2) 10:07(-2) 10:10(-2) 10:11 10:13(-2) 10:16(-2) 10:19(-2) 10:22(-2) 10:24 10:25(-2) 10:28(-2) 10:29(-1) 10:31(-2) 10:34(-2) 10:37(-2) 10:38 10:40(-2) 10:43(-2) 10:46(-2) 10:49(-2) 10:50 10:52(-2) 10:55(-2) 10:58(-2) 11:00(-1) 11:01(-2) 11:03 11:04(-2) 11:07(-2) 11:10(-2) 11:13(-2) 11:16(-2) 11:17 11:19(-2) 11:22(-2) 11:23(-1) 11:25(-2) 11:28(-2) 11:29 11:31(-2) 11:34(-2) 11:37(-2) 11:40(-2) 11:42 11:43(-2) 11:46(-2) 11:48(-1) 11:49(-2) 11:52(-2) 11:55 11:56(-2) 11:58(-2) 12:01(-2) 12:04(-2) 12:07(-2) 12:08 12:10(-2) 12:12(-1) 12:13(-2) 12:16(-2) 12:19(-2) 12:21 12:22(-2) 12:25(-2) 12:28(-2) 12:31(-2) 12:34(-2) 12:35 12:36(-1) 12:37(-2) 12:40(-2) 12:43(-2) 12:46(-2) 12:47 12:49(-2) 12:52(-2) 12:55(-2) 12:58(-2) 12:59(-1) 13:00 13:01(-2) 13:04(-2) 13:07(-2) 13:10(-2) 13:12 13:13(-2) 13:16(-2) 13:19(-2) 13:22(-2) 13:24 13:25(-2) 13:28(-2) 13:30(-1) 13:31(-2) 13:34(-2) 13:36 13:37(-2) 13:40(-2) 13:43(-2) 13:46(-2) 13:48 13:49(-2) 13:52(-2) 13:55(-2) 13:58(-2) 13:59(-1) 14:00 14:01(-2) 14:04(-2) 14:07(-2) 14:10(-2) 14:12 14:13(-2) 14:16(-2) 14:19(-2) 14:22(-2) 14:24 14:25(-2) 14:28(-2) 14:30(-1) 14:31(-2) 14:34(-2) 14:36 14:37(-2) 14:40(-2) 14:43(-2) 14:46(-2) 14:48 14:49(-2) 14:52(-2) 14:55(-2) 14:58(-2) 14:59(-1) 15:00 15:01(-2) 15:04(-2) 15:07(-2) 15:10(-2) 15:12 15:13(-2) 15:16(-2) 15:19(-2) 15:22(-2) 15:23 15:24(-2) 15:26(-2) 15:28(-2) 15:29(-1) 15:30(-2) 15:32(-2) 15:34(-2) 15:35 15:36(-2) 15:38(-2) 15:40(-2) 15:42(-2) 15:44(-2) 15:46(-2) 15:47 15:48(-2) 15:50(-2) 15:52(-2) 15:54(-2) 15:56(-2) 15:58(-2) 15:59(-1) 16:00(-2) 16:01 16:02(-2) 16:04(-2) 16:06(-2) 16:08(-2) 16:10(-2) 16:12(-2) 16:13 16:14(-2) 16:16(-2) 16:18(-2) 16:20(-2) 16:22(-2) 16:24(-2) 16:25 16:26(-2) 16:28(-2) 16:29(-1) 16:30(-2) 16:32(-2) 16:34(-2) 16:35 16:36(-2) 16:38(-2) 16:40(-2) 16:43(-2) 16:46(-2) 16:48 16:49(-2) 16:52(-2) 16:55(-2) 16:58(-2) 16:59(-1) 17:00 17:02(-2) 17:06(-2) 17:10(-2) 17:13 17:15(-2) 17:20(-2) 17:24 17:25(-2) 17:29(-1) 17:30(-2) 17:35(-2) 17:38 17:40(-2) 17:44(-1) 17:45(-2) 17:50(-2) 17:51 17:55(-2) 17:59(-1) 18:00(-2) 18:04 18:05(-2) 18:10(-2) 18:14(-1) 18:15(-2) 18:18 18:20(-2) 18:25(-2) 18:29(-1) 18:30(-2) 18:32 18:46 18:59(-1) 19:00 19:20 19:30(-1) 19:40 20:00 20:30",
+"06:20 07:20 08:20 09:20 10:20 11:20 12:20 13:20 14:20 15:20 16:20 17:20 18:20 19:20",
+"06:20 07:20 08:20 09:20 10:20 11:20 12:20 13:20 14:20 15:20 16:20 17:20 18:20 19:20"],
+KM45:["06:43 06:58 07:08 07:20 07:29(-1) 07:37 07:47 07:57 08:08 08:18 08:30 08:42 08:54 09:06 09:18 09:30 09:40 09:51 10:02 10:11 10:24 10:35 10:46 10:57 11:08 11:19 11:30 11:41 11:52 12:03 12:14 12:25 12:36 12:48 12:58 13:09 13:20 13:31 13:43 13:54 14:04 14:15 14:26 14:37 14:47 14:58 15:11(-1) 15:21 15:32 15:43 15:54 16:05 16:16 16:27 16:38 16:49 17:00 17:09 17:22 17:33 17:44 17:55 18:06 18:17 18:28 18:40 18:50 19:02 19:14 19:26 19:38 19:50 20:02 20:14 20:26 20:38 20:50 21:05(A) 21:20(A) 21:40(A) 22:00(A)",
+"06:50 07:45 08:45 09:45 10:45 11:45 12:50 13:55 15:10 16:15 17:30 18:45 20:05",""],
+"17L":["08:10(-1) 08:40(-1) 09:00(-1) 09:20(-1) 09:45(-1) 10:05(-1) 10:25(-1) 10:45(-1) 11:15(-1) 11:35(-1) 12:00(-1) 12:25(-1) 12:50(-1) 13:15(-1) 13:40(-1) 14:05(-1) 14:30(-1) 14:50(-3) 15:10(-3) 15:20(-1) 15:30(-3) 15:40(-1) 15:50(-3) 16:00(-3) 16:10(-3) 16:20(-1) 16:30(-3) 16:40(-1) 16:50(-3) 17:00(-1) 17:10(-3) 17:20(-1) 17:40(-1) 18:00(-1) 18:20(-1) 18:40(-1) 19:05(-1) 19:50(-1)","",""]
+};
+const BUS=[
+{id:"KM41-2",to:"Okul – Küçükyalı Metro ring",go:["metro"],via:"Kampüsten doğrudan Küçükyalı Metro'ya gider, oradan kampüse döner (ring). 16:46, 17:10, 17:25, 18:05, 18:20, 18:25 ve 18:30 seferleri metroda biter, kampüse dönmez. Alışveriş Merkezi durağında durmaz; Hilltown'a metrodan kısa bir yürüyüşle gidilir. Yalnızca hafta içi."},
+{id:"KM41",to:"Küçükyalı Metro, Başıbüyük Sağlık Kampüsü",go:["metro","saglik","hilltown"],via:"Hilltown AVM (Alışveriş Merkezi durağı), Küçükyalı Metro, Tıp Fakültesi, Başıbüyük Kampüsü, Süreyyapaşa Hastanesi, Girne Mahallesi."},
+{id:"KM45",to:"Küçükyalı Metro, Başıbüyük, Mimar Sinan Yurdu",go:["metro","saglik","mimar","hilltown"],via:"Hilltown AVM (Alışveriş Merkezi durağı), Küçükyalı Metro, Tıp Fakültesi, Başıbüyük, Narcity, Mimar Sinan Öğrenci Yurdu. (A) işaretli son seferler yurtta biter. KM45-1 yurttan sonra Şehit Mustafa Kaymakçı AİHL'ye de gider. Pazar günü yok."},
+{id:"KM41-1",to:"Aliya İzzetbegoviç ve Haydar Aliyev yurtları",go:["haydar"],via:"Zümrütlü Sokak, TOKİ İlkokulu, Aliya İzzetbegoviç Yurdu, Haydar Aliyev Yurdu, sonra kampüse döner. Metroya uğramaz. Yalnızca hafta içi."},
+{id:"17L-1",to:"Küçükyalı Marmaray, Bostancı İskele",go:["marmaray","bostanci","hilltown"],via:"Hilltown AVM (Alışveriş Merkezi durağı), Gümüşçü Sokak (Küçükyalı Marmaray), Altıntepe, Bostancı Gösteri Merkezi, Bostancı İskele. Son durak Bostancı Peronlar. Yalnızca hafta içi."},
+{id:"17L-3",to:"Küçükyalı Marmaray",go:["marmaray","hilltown"],via:"Hilltown AVM'den (Alışveriş Merkezi durağı) geçip Gümüşçü Sokak'a (Küçükyalı Marmaray) gider ve kampüse döner. Bostancı'ya gitmez. Yalnızca hafta içi, 14:50 ile 17:10 arası."}
+];
+const TO=[["","Hepsi"],["metro","Küçükyalı Metro"],["hilltown","Hilltown AVM"],["marmaray","Küçükyalı Marmaray"],["bostanci","Bostancı İskele"],["saglik","Başıbüyük Sağlık Kampüsü"],["mimar","Mimar Sinan Yurdu"],["haydar","Haydar Aliyev Yurdu"]];
+const DAY=["Hafta içi","Cumartesi","Pazar"],WD=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,"0"),hm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const typ=wd=>wd==0?2:wd==6?1:0;
+
+const trips=[0,1,2].map(d=>Object.entries(RAW).flatMap(([k,v])=>v[d].split(" ").filter(Boolean).map(s=>{
+  const mark=(s.match(/\((.+)\)/)||[])[1]||"",m=+s.slice(0,2)*60+ +s.slice(3,5);
+  const bus=k=="KM45"?k:k+mark;
+  return {m,bus,label:mark=="A"?"KM45 (A)":k+mark,k:k=="17L"?"L17":k};
+})).sort((a,b)=>a.m-b.m));
+
+const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const now=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return{wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m:+p.hour*60+ +p.minute}};
+let to="",line="",day=null,showPast=false;
+try{const s=localStorage.getItem("kampus-nereye");if(TO.some(t=>t[0]==s))to=s}catch{}
+
+const ok=b=>!to||b.go.includes(to);
+const upcoming=(id,n,c)=>{const r=[];for(let d=0;d<8&&r.length<n;d++)for(const t of trips[typ((c.wd+d)%7)])if(t.bus==id&&(d||t.m>=c.m)){r.push({d,m:t.m,label:t.label});if(r.length==n)break}return r};
+const dayName=(d,c)=>d==0?"":d==1?"yarın":WD[(c.wd+d)%7];
+
+function board(c){
+  $("clock").textContent=hm(c.m);
+  const rows=BUS.filter(ok).map(b=>({b,u:upcoming(b.id,3,c)})).sort((x,y)=>x.u[0].d-y.u[0].d||x.u[0].m-y.u[0].m);
+  $("board").innerHTML=rows.map(({b,u})=>{
+    const f=u[0],w=f.m-c.m,soon=!f.d&&w<60;
+    const rest=u.slice(1).filter(x=>x.d==f.d).map(x=>hm(x.m)).join(", ");
+    return `<div class="row" data-v="${b.id}"><button class="code" aria-label="${b.id}, tüm saatlerini göster"><span>${b.id}</span></button><div><div class="to">${b.to}</div>${rest?`<div class="then">Sonra ${rest}</div>`:""}</div><div class="when"><b>${soon?(w?w+" dk":"Şimdi"):hm(f.m)}</b><span>${soon?hm(f.m):dayName(f.d,c)||"bugün"}</span></div></div>`}).join("");
+}
+function table(c){
+  const list=trips[day].filter(t=>t.bus==line),today=day==typ(c.wd)&&list.some(t=>t.m>=c.m);
+  const gone=t=>today&&t.m<c.m,nx=today&&list.find(t=>!gone(t));
+  const pastH=today?new Set(list.map(t=>Math.floor(t.m/60)).filter(h=>h<Math.floor(c.m/60))):new Set();
+  const canHide=nx&&pastH.size>0;
+  $("past").hidden=!canHide;$("past").textContent=showPast?"Geçen saatleri gizle":"Geçen saatleri göster";
+  $("sum").textContent=list.length?`${line}, ${DAY[day].toLocaleLowerCase("tr")}: ilk ${hm(list[0].m)}, son ${hm(list.at(-1).m)}. Üstte saat, altında dakikalar.${list.some(t=>t.label.endsWith("(A)"))?" A: Mimar Sinan Yurdu'nda biter.":""}${list.some(t=>t.label=="KM45-1")?" -1: Şehit Mustafa Kaymakçı AİHL'ye de gider.":""}`:"";
+  const hs={};for(const t of list){const h=Math.floor(t.m/60);if(canHide&&!showPast&&pastH.has(h))continue;(hs[h]??=[]).push(t)}
+  $("table").innerHTML=list.length?Object.entries(hs).map(([h,a])=>`<div class="hr"><h3>${pad(h)}.00</h3><ul>${a.map(t=>`<li class="${gone(t)?"gone":""}${nx&&t.m==nx.m?"next":""}" aria-label="${hm(t.m)}">${pad(t.m%60)}${t.label==t.bus?"":`<small>${t.label.endsWith("(A)")?"A":"-1"}</small>`}</li>`).join("")}</ul></div>`).join(""):`<p id="none">${DAY[day]} ${line} seferi yok.</p>`;
+}
+function picks(){
+  const mk=(el,opts,cur)=>{if(!el.children.length)el.innerHTML=opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join("");for(const b of el.children)b.setAttribute("aria-pressed",b.dataset.v==cur)};
+  mk($("to"),TO,to);mk($("day"),DAY.map((t,i)=>[i,t]),day);mk($("line"),BUS.map(b=>[b.id,b.id]),line);for(const b of $("line").children)b.hidden=!ok(BUS.find(x=>x.id==b.dataset.v));
+}
+let last="";
+function draw(force){const c=now(),key=c.wd+"-"+c.m;if(!force&&key==last)return;last=key;const av=BUS.filter(ok);if(!av.some(b=>b.id==line))line=(av.find(b=>trips[day].some(t=>t.bus==b.id))||av[0]).id;board(c);table(c);picks()}
+
+const c0=now();
+day=typ((c0.wd+(trips[typ(c0.wd)].some(t=>t.m>=c0.m)?0:1))%7);
+$("to").onclick=e=>{const b=e.target.closest("button");if(!b)return;to=b.dataset.v;line="";try{localStorage.setItem("kampus-nereye",to)}catch{}draw(1)};
+$("line").onclick=e=>{const b=e.target.closest("button");if(!b)return;line=b.dataset.v;draw(1)};
+$("day").onclick=e=>{const b=e.target.closest("button");if(!b)return;day=+b.dataset.v;draw(1)};
+$("board").onclick=e=>{const w=e.target.closest(".row");if(!w)return;const c=now();line=w.dataset.v;day=typ((c.wd+upcoming(line,1,c)[0].d)%7);$("d-saat").open=true;draw(1);show($("line"));$("d-saat").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+$("past").onclick=()=>{showPast=!showPast;draw(1)};
+$("routes").innerHTML=BUS.map(b=>`<div><dt>${b.id}</dt><dd>${b.via}</dd></div>`).join("");
+const show=el=>{const b=el.querySelector("[aria-pressed=true]");if(b)el.scrollLeft=b.offsetLeft-el.offsetLeft-16};
+draw(1);show($("to"));setInterval(draw,5000);
+
+// --- Metrodan okula: canlı varışlar ---
+let yon="okul",bekle=false,son=null;
+try{if(localStorage.getItem("kampus-yon")=="metro")yon="metro"}catch{}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function metroCiz(){
+  // İki dakikadan eski veri gösterilmez; yanlış süre göstermektense boş bırakılır.
+  if(!CANLI){$("m-durum").textContent="Canlı bilgi henüz bağlanmadı.";return}
+  if(!son||Date.now()-son.al>120000){$("m-liste").innerHTML="";$("m-durum").textContent=bekle?"Yükleniyor…":"Canlı bilgi şu an alınamadı. Biraz sonra yeniden denenecek.";return}
+  const gec=Math.floor((Date.now()-son.zaman)/6e4),l=son.o.map(x=>({...x,dk:x.dk-gec})).filter(x=>x.dk>=0).slice(0,5);
+  $("m-durum").textContent=l.length?`En yakın ${l.length} otobüs. Güncellendi: ${new Intl.DateTimeFormat("tr",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(son.zaman)}`:"Şu an yaklaşan otobüs görünmüyor.";
+  $("m-liste").innerHTML=l.map(x=>`<div class="row"><b class="code"><span>${esc(x.hat)}</span></b><div><div class="to">Okula</div>${x.kesin?"":`<div class="then">Henüz kalkmamış olabilir</div>`}</div><div class="when"><b>${x.dk?x.dk+" dk":"Şimdi"}</b><span>${esc(x.saat)}</span></div></div>`).join("");
+}
+async function metroAl(){
+  if(!CANLI||yon!="metro"||document.hidden||bekle)return;
+  bekle=true;metroCiz();
+  try{const y=await fetch(CANLI,{signal:AbortSignal.timeout(12000)}),v=await y.json();if(!y.ok||!Array.isArray(v.otobusler))throw 0;son={al:Date.now(),zaman:v.zaman,o:v.otobusler.map(x=>({hat:x.hat,saat:x.saat,dk:+x.dk||0,kesin:x.kesin!==false}))}}catch{}
+  bekle=false;metroCiz();
+}
+function yonSec(v){
+  yon=v;try{localStorage.setItem("kampus-yon",v)}catch{}
+  $("s-okul").hidden=v=="metro";$("s-metro").hidden=v!="metro";
+  $("h1").textContent=v=="metro"?"Metrodan okula otobüsler":"Kampüsten kalkan otobüsler";
+  for(const b of $("yon").children)b.setAttribute("aria-pressed",b.dataset.v==v);
+  metroCiz();metroAl();
+}
+$("yon").onclick=e=>{const b=e.target.closest("button");if(b)yonSec(b.dataset.v)};
+yonSec(yon);setInterval(metroAl,30000);setInterval(()=>{if(yon=="metro")metroCiz()},10000);
+document.addEventListener("visibilitychange",metroAl);
+document.addEventListener("visibilitychange",()=>draw());
+}
+</script>
+</body></html>
