@@ -1,8 +1,8 @@
-// Okul yönündeki iki durağın (Küçükyalı Metro ve Marmaray) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
+// Kampüse gelinen üç durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
 // Yemekhane menüsü de adres/?menu=1 ile Marmara SKS sayfasından alınır.
-// Yalnızca bu iki durak sorulabilir: adres/?durak=metro veya adres/?durak=marmaray
-const DURAKLAR = new Map([["metro", "291622"], ["marmaray", "227312"]]);
+// Yalnızca bu duraklar sorulabilir: adres/?durak=metro, ?durak=marmaray, ?durak=kyk
+const DURAKLAR = new Map([["metro", "291622"], ["marmaray", "227312"], ["kyk", "213883"]]);
 const kaynak = kod => `https://iett.istanbul/tr/RouteStation/GetStationInfo?dcode=${kod}&langid=1`;
 const SANIYE = 20; // İETT'yi yormamak için aynı cevap bu kadar süre tekrar kullanılır
 

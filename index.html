@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kampüs otobüsleri</title>
-<meta name="description" content="Marmara Üniversitesi Maltepe kampüsünden kalkan otobüslerin saatleri ve Küçükyalı Metro ile Marmaray'dan kampüse canlı varışlar, yemekhane menüsü.">
+<meta name="description" content="Marmara Üniversitesi Maltepe kampüsünden kalkan otobüslerin saatleri ve Küçükyalı Metro, Küçükyalı Marmaray ve Mimar Sinan KYK'dan kampüse canlı varışlar, yemekhane menüsü.">
 <meta name="theme-color" content="#1d3fe0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd21f'/%3E%3Crect x='7' y='5' width='18' height='20' rx='3'/%3E%3Crect x='9' y='9' width='14' height='8' fill='%236f93ad'/%3E%3Cpath d='M9 25h4v3H9zM19 25h4v3h-4z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -79,7 +79,7 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 .gun{display:grid;grid-template-columns:repeat(3,1fr);background:var(--tint);border-radius:12px;padding:4px;margin:0 0 12px}
 .gun button{min-height:44px;text-align:center;border-radius:9px;font-size:15px}
 .gun [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0e133026;font-weight:800}
-.gun.iki{grid-template-columns:1fr 1fr;border-radius:18px;padding:5px;margin:0 0 6px}.gun.iki button{min-height:52px;border-radius:14px;font-size:15px;padding:4px;letter-spacing:-.01em}
+.gun.iki{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;padding:5px;margin:0 0 6px}.gun.iki button{min-height:56px;border-radius:14px;font-size:15px;line-height:1.2;padding:4px 6px;letter-spacing:-.01em}
 #hafta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #hafta button{min-height:62px;border-radius:14px;text-align:center;font-size:14px;color:var(--soft);line-height:1.2}
 #hafta b{display:block;font-size:21px;font-weight:800;color:var(--ink)}
@@ -108,7 +108,7 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 </style>
 <main class="in">
 <div class="sec" id="sec"><button id="ac" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg><span><small>Nereye gidiyorsun?</small><b id="sec-ad"></b></span><span class="ok"></span></button><button id="sil" aria-label="Seçimi kaldır, tüm hatları göster" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
-<div class="gun iki" id="yer" role="group" aria-label="Nereden" hidden><button data-yer2="metro">Küçükyalı Metro</button><button data-yer2="marmaray">Küçükyalı Marmaray</button></div>
+<div class="gun iki" id="yer" role="group" aria-label="Nereden" hidden><button data-yer2="metro">Küçükyalı Metro</button><button data-yer2="marmaray">Küçükyalı Marmaray</button><button data-yer2="kyk">Mimar Sinan KYK</button></div>
 <div id="liste"></div>
 <section id="bos" hidden></section>
 <section id="yemek" hidden><div class="gun" id="tur" role="group" aria-label="Menü"><button data-tur="normal">Normal</button><button data-tur="vejetaryen">Vejetaryen</button><button data-tur="vegan">Vegan</button></div><div id="hafta" role="group" aria-label="Gün"></div><div id="tabak"></div>
@@ -118,6 +118,9 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 <div id="n-canli"><!--ORNEK--></div>
 <div id="n-metro"><p class="not">Süreler İETT'nin canlı tahminidir. KM41-2 burada KM41 olarak görünebilir. Hafta içi 16:46 ile 18:30 arasında kampüsten kalkan bazı KM41-2'ler metroda biter, binerken kampüse gidip gitmediğini sor.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=291622&amp;stationname=K%C3%9C%C3%87%C3%9CKYALI%20METRO-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
+<div id="n-kyk"><p class="not">Durak: Mimar Sinan Öğrenci Yurdu. KM45 yurttan geçip Başıbüyük ve Küçükyalı Metro üzerinden kampüse döner. Dakikalar İETT'nin canlı tahminidir.</p>
+<p class="not">Hafta içi kampüsten 21:05 ve sonrasında kalkan KM45'ler yurtta biter, kampüse dönmez. Pazar günü sefer yok.</p>
+<p class="not"><a href="https://iett.istanbul/StationDetail?dkod=213883&amp;stationname=M%C4%B0MAR%20S%C4%B0NAN%20%C3%96%C4%9ERENC%C4%B0%20YURDU-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
 <div id="n-marmaray"><p class="not">Durak: Gümüşçü Sokak, kampüs yönü. Dakikalar İETT'nin canlı tahminidir. Sabah 07:00 ve akşam 19:30'da Bostancı'dan kalkan düz 17L kampüse girmez.</p>
 <p class="not">17L-3 de kampüse döner, ama ona karşı taraftaki Gümüşçü Sokak durağından binilir. O durakta Bostancı'ya giden 17L de durduğu için burada gösteremiyoruz.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=227312&amp;stationname=G%C3%9CM%C3%9C%C5%9E%C3%87%C3%9C%20SOKAK-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
@@ -163,7 +166,7 @@ const tarih=new Intl.DateTimeFormat("tr",{timeZone:"Europe/Istanbul",weekday:"lo
 const now=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return{wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m:+p.hour*60+ +p.minute}};
 const oku=k=>{try{return localStorage.getItem(k)}catch{return null}},yaz=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
-let to=TO.some(t=>t[0]==oku("kampus-nereye"))?oku("kampus-nereye"):"",yon=["metro","yemek"].includes(oku("kampus-yon"))?oku("kampus-yon"):"okul",yer=oku("kampus-yer")=="marmaray"?"marmaray":"metro",acik="",gun=0,yeniAcildi=false;
+let to=TO.some(t=>t[0]==oku("kampus-nereye"))?oku("kampus-nereye"):"",yon=["metro","yemek"].includes(oku("kampus-yon"))?oku("kampus-yon"):"okul",yer=["marmaray","kyk"].includes(oku("kampus-yer"))?oku("kampus-yer"):"metro",acik="",gun=0,yeniAcildi=false;
 const bekle={},son={},denendi={};
 let tur=["vejetaryen","vegan"].includes(oku("kampus-tur"))?oku("kampus-tur"):"normal",secGun="",menu=null;
 try{menu=JSON.parse(oku("kampus-menu"))}catch{}
@@ -198,17 +201,21 @@ function okul(c){
 function bosNe(c){ // Bostancı'dan sıradaki kalkış
   for(let d=0;d<8;d++)if(typ((c.wd+d)%7)==0){const t=BOS.find(t=>d||t.m>=c.m);if(t)return `Sıradaki 17L-1 Bostancı'dan kalkış: ${gunAdi(d,c)} ${hm(t.m)}`}
 }
+const NEREDEN={metro:"Küçükyalı Metro'dan",marmaray:"Küçükyalı Marmaray'dan",kyk:"Mimar Sinan yurdundan"};
+function kykNe(c){ // kampüse dönecek sıradaki KM45 (yurtta biten A seferleri hariç)
+  for(let d=0;d<8;d++){const t=trips[typ((c.wd+d)%7)].find(t=>t.bus=="KM45"&&t.im!="A"&&(d||t.m>=c.m));if(t)return `Sıradaki KM45 kampüsten çıkış: ${gunAdi(d,c)} ${hm(t.m)}. Yurda sonra varır`}
+}
 function okula(c){
   const mar=yer=="marmaray",bos=(a,y)=>{hero("",a,y,1);$("liste").innerHTML=""},s=son[yer];
   $("bos").hidden=!mar;
   if(mar)$("bos").innerHTML=`<h2>Bostancı'dan kalkışlar</h2><p>17L-1, yalnızca hafta içi. Marmaray'a kalkıştan bir süre sonra gelir.</p>${tablo(BOS,c,typ(c.wd)==0)}`;
   if(!CANLI)return bos("Canlı bilgi bağlı değil","");
   // İki dakikadan eski veri gösterilmez.
-  if(!s||Date.now()-s.al>120000)return bekle[yer]||!denendi[yer]?bos("Yükleniyor",""):bos("Canlı bilgi alınamadı",mar?bosNe(c):"Biraz sonra yeniden denenecek.");
+  if(!s||Date.now()-s.al>120000)return bekle[yer]||!denendi[yer]?bos("Yükleniyor",""):bos("Canlı bilgi alınamadı",mar?bosNe(c):yer=="kyk"?kykNe(c):"Biraz sonra yeniden denenecek.");
   const gec=Math.floor((Date.now()-s.zaman)/6e4),l=s.o.map(x=>({...x,dk:x.dk-gec})).filter(x=>x.dk>=0).slice(0,5);
-  if(!l.length)return bos("Yaklaşan otobüs yok",mar?bosNe(c):"Küçükyalı Metro durağı, kampüs yönü");
+  if(!l.length)return bos("Yaklaşan otobüs yok",mar?bosNe(c):yer=="kyk"?kykNe(c):"Küçükyalı Metro durağı, kampüs yönü");
   const nt=x=>x.kesin?"":"Henüz kalkmamış olabilir";
-  hero(l[0].hat,dkYaz(l[0].dk),`Küçükyalı ${mar?"Marmaray":"Metro"}'dan kampüse, ${l[0].saat}. ${nt(l[0])}`);
+  hero(l[0].hat,dkYaz(l[0].dk),`${NEREDEN[yer]} kampüse, ${l[0].saat}. ${nt(l[0])}`);
   $("liste").innerHTML=l.slice(1).map(x=>`<div class="oge"><div class="sat duz"><b>${esc(x.hat)}</b><span class="yer">${nt(x)||"Kampüse"}</span><span class="ne">${x.dk?x.dk+" dk":"Şimdi"}<small>${esc(x.saat)}</small></span></div></div>`).join("");
 }
 // --- Yemekhane menüsü ---
@@ -262,7 +269,7 @@ function ciz(zorla){
   $("clock").textContent=hm(c.m);$("clock").hidden=yon=="okul";
   const m=yon=="metro",ye=yon=="yemek";$("baslik").textContent=m?"Kampüse giden otobüsler":ye?"Yemekhane":"Marmara Üniversitesi, Maltepe";
   document.querySelector(".hero").classList.toggle("kisa",yon=="okul");$("sec").hidden=$("n-okul").hidden=yon!="okul";$("liste").hidden=ye;$("yemek").hidden=!ye;$("bus").style.display=ye?"none":"";$("kase").toggleAttribute("hidden",!ye);$("n-iett").hidden=ye;$("yer").hidden=$("n-canli").hidden=!m;
-  $("n-metro").hidden=!m||yer!="metro";$("n-marmaray").hidden=!m||yer!="marmaray";if(!m)$("bos").hidden=true;
+  $("n-metro").hidden=!m||yer!="metro";$("n-marmaray").hidden=!m||yer!="marmaray";$("n-kyk").hidden=!m||yer!="kyk";if(!m)$("bos").hidden=true;
   for(const b of $("yer").children)b.setAttribute("aria-pressed",b.dataset.yer2==yer);
   for(const b of document.querySelectorAll("[data-yon]"))b.setAttribute("aria-pressed",b.dataset.yon==yon);
   ye?yemek():m?okula(c):okul(c);
