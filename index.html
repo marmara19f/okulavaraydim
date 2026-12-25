@@ -115,16 +115,16 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 <p class="not">Üniversitenin yayınladığı genel haftalık liste. Kampüse göre farklılık olabilir.<span id="oy-not"> Puanlar bu sitedeki öğrencilerin oylarıdır, isim tutulmaz.</span> <a href="https://sks.marmara.edu.tr/yemek">Resmi liste</a></p></section>
 <div id="n-okul"><p class="not">Saatler İETT'nin planlanan kalkışlarıdır (24 Aralık 2026), canlı konum değildir. Resmi tatillerde farklı olabilir. Kalkış durağı: Atatürk Eğitim, İktisat ve İşletme Fakültesi.</p>
 <p class="not">Düz 17L'nin kalkış yeri burası olmadığı için kesin saat veremiyoruz.</p></div>
-<div id="n-canli"><!--ORNEK--></div>
-<div id="n-metro"><p class="not">Süreler İETT'nin canlı tahminidir. KM41-2 burada KM41 olarak görünebilir. Hafta içi 16:46 ile 18:30 arasında kampüsten kalkan bazı KM41-2'ler metroda biter, binerken kampüse gidip gitmediğini sor.</p>
+<div id="n-canli"><!--ORNEK--><p class="not" id="n-konum" style="color:var(--ink)" hidden><b>İETT'nin canlı ekranı şu an çalışmıyor.</b> Süreleri otobüslerin son konumundan biz hesaplıyoruz, yaklaşıktır. Konum 1-2 dakika geriden gelebilir.</p></div>
+<div id="n-metro"><p class="not">Süreler normalde İETT'nin canlı tahminidir. KM41-2 burada KM41 olarak görünebilir. Hafta içi 16:46 ile 18:30 arasında kampüsten kalkan bazı KM41-2'ler metroda biter, binerken kampüse gidip gitmediğini sor.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=291622&amp;stationname=K%C3%9C%C3%87%C3%9CKYALI%20METRO-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
-<div id="n-kyk"><p class="not">Durak: Mimar Sinan Öğrenci Yurdu. KM45 yurttan geçip Başıbüyük ve Küçükyalı Metro üzerinden kampüse döner. Dakikalar İETT'nin canlı tahminidir.</p>
+<div id="n-kyk"><p class="not">Durak: Mimar Sinan Öğrenci Yurdu. KM45 yurttan geçip Başıbüyük ve Küçükyalı Metro üzerinden kampüse döner. Dakikalar normalde İETT'nin canlı tahminidir.</p>
 <p class="not">Hafta içi kampüsten 21:05 ve sonrasında kalkan KM45'ler yurtta biter, kampüse dönmez. Pazar günü sefer yok.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=213883&amp;stationname=M%C4%B0MAR%20S%C4%B0NAN%20%C3%96%C4%9ERENC%C4%B0%20YURDU-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
-<div id="n-aliyev"><p class="not">Durak: Haydar Aliyev Öğrenci Yurdu. KM41-1 buradan Aliya İzzetbegoviç yurdu ve TOKİ İlkokulu üzerinden kampüse döner, yani Aliya'ya birkaç dakika sonra gelir. Dakikalar İETT'nin canlı tahminidir.</p>
+<div id="n-aliyev"><p class="not">Durak: Haydar Aliyev Öğrenci Yurdu. KM41-1 buradan Aliya İzzetbegoviç yurdu ve TOKİ İlkokulu üzerinden kampüse döner, yani Aliya'ya birkaç dakika sonra gelir. Dakikalar normalde İETT'nin canlı tahminidir.</p>
 <p class="not">Yalnızca hafta içi çalışır. Aynı duraktan geçen 19F bu kampüse girmediği için burada gösterilmez.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=290591&amp;stationname=HAYDAR%20AL%C4%B0YEV%20%C3%96%C4%9ER.YURDU-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
-<div id="n-marmaray"><p class="not">Durak: Gümüşçü Sokak, kampüs yönü. Dakikalar İETT'nin canlı tahminidir. Sabah 07:00 ve akşam 19:30'da Bostancı'dan kalkan düz 17L kampüse girmez.</p>
+<div id="n-marmaray"><p class="not">Durak: Gümüşçü Sokak, kampüs yönü. Dakikalar normalde İETT'nin canlı tahminidir. Sabah 07:00 ve akşam 19:30'da Bostancı'dan kalkan düz 17L kampüse girmez.</p>
 <p class="not">17L-3 de kampüse döner, ama ona karşı taraftaki Gümüşçü Sokak durağından binilir. O durakta Bostancı'ya giden 17L de durduğu için burada gösteremiyoruz.</p>
 <p class="not"><a href="https://iett.istanbul/StationDetail?dkod=227312&amp;stationname=G%C3%9CM%C3%9C%C5%9E%C3%87%C3%9C%20SOKAK-Maltepe">Durağı İETT'nin sitesinde aç</a></p></div>
 <p class="not" id="n-iett">Bu sayfa İETT'nin veya üniversitenin resmi sayfası değildir. Resmi tarifeler: <a href="https://iett.istanbul/RouteDetail?hkod=KM41">KM41</a>, <a href="https://iett.istanbul/RouteDetail?hkod=KM45">KM45</a>, <a href="https://iett.istanbul/RouteDetail?hkod=17L">17L</a>.</p>
@@ -210,16 +210,17 @@ function kykNe(c){ // yurttan kampüse dönecek sıradaki otobüs (yurtta biten 
 }
 function okula(c){
   const mar=yer=="marmaray",bos=(a,y)=>{hero("",a,y,1);$("liste").innerHTML=""},s=son[yer];
-  $("bos").hidden=!mar;
+  $("bos").hidden=!mar;$("n-konum").hidden=!(s?.konum&&Date.now()-s.al<=120000);
   if(mar)$("bos").innerHTML=`<h2>Bostancı'dan kalkışlar</h2><p>17L-1, yalnızca hafta içi. Marmaray'a kalkıştan bir süre sonra gelir.</p>${tablo(BOS,c,typ(c.wd)==0)}`;
   if(!CANLI)return bos("Canlı bilgi bağlı değil","");
   // İki dakikadan eski veri gösterilmez.
   if(!s||Date.now()-s.al>120000)return bekle[yer]||!denendi[yer]?bos("Yükleniyor",""):bos("Canlı bilgi alınamadı",mar?bosNe(c):YURT[yer]?kykNe(c):"Biraz sonra yeniden denenecek.");
   const gec=Math.floor((Date.now()-s.zaman)/6e4),l=s.o.filter(x=>yer!="aliyev"||/^KM41/.test(x.hat)).map(x=>({...x,hat:yer=="aliyev"?"KM41-1":x.hat,dk:x.dk-gec})).filter(x=>x.dk>=0).slice(0,5);
+  if(!l.length&&s.konum&&s.belirsiz)return bos("Konumlar alınıyor","Otobüslerin yönü belirleniyor, 1-2 dakika sürebilir.");
   if(!l.length)return bos("Yaklaşan otobüs yok",mar?bosNe(c):YURT[yer]?kykNe(c):"Küçükyalı Metro durağı, kampüs yönü");
-  const nt=x=>x.kesin?"":"Henüz kalkmamış olabilir";
-  hero(l[0].hat,dkYaz(l[0].dk),`${NEREDEN[yer]} kampüse, ${l[0].saat}. ${nt(l[0])}`);
-  $("liste").innerHTML=l.slice(1).map(x=>`<div class="oge"><div class="sat duz"><b>${esc(x.hat)}</b><span class="yer">${nt(x)||"Kampüse"}</span><span class="ne">${x.dk?x.dk+" dk":"Şimdi"}<small>${esc(x.saat)}</small></span></div></div>`).join("");
+  const nt=x=>x.nerede?`Şu an ${x.nerede} civarında${x.durak>1?`, ${x.durak} durak kaldı`:""}`:x.kesin?"":"Henüz kalkmamış olabilir",ya=s.konum?"~":"";
+  hero(l[0].hat,(l[0].dk?ya:"")+dkYaz(l[0].dk),`${NEREDEN[yer]} kampüse, ${s.konum?"yaklaşık ":""}${l[0].saat}. ${nt(l[0])}`);
+  $("liste").innerHTML=l.slice(1).map(x=>`<div class="oge"><div class="sat duz"><b>${esc(x.hat)}</b><span class="yer">${esc(nt(x))||"Kampüse"}</span><span class="ne">${x.dk?ya+x.dk+" dk":"Şimdi"}<small>${esc(x.saat)}</small></span></div></div>`).join("");
 }
 // --- Yemekhane menüsü ---
 const isoGun=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -291,7 +292,7 @@ async function al(){
     const c=await fetch(CANLI+"?durak="+y,{signal:AbortSignal.timeout(12000)}),v=await c.json();
     // Eski aracı her soruya metro cevabı verir; durak tutmuyorsa kullanma.
     if(!c.ok||!Array.isArray(v.otobusler)||(v.durak??"metro")!=y)throw 0;
-    son[y]={al:Date.now(),zaman:v.zaman,o:v.otobusler.map(x=>({hat:x.hat,saat:x.saat,dk:+x.dk||0,kesin:x.kesin!==false}))};
+    son[y]={al:Date.now(),zaman:v.zaman,konum:v.kaynak=="konum",belirsiz:+v.belirsiz||0,o:v.otobusler.map(x=>({hat:x.hat,saat:x.saat,dk:+x.dk||0,kesin:x.kesin!==false,nerede:x.nerede??"",durak:+x.durak||0}))};
   }catch{}
   bekle[y]=false;denendi[y]=true;if(yon=="metro"&&yer==y)ciz(1);
 }
