@@ -194,9 +194,10 @@ function yerler(c){
     const l=BUS.filter(b=>!v||b.go.includes(v)),u=l.map(b=>sirada(b.id,1,c)[0]).sort((x,y)=>x.d-y.d||x.m-y.m)[0],w=u.m-c.m;
     return `<button data-yer="${v}" aria-pressed="${v==to}"><span><b>${v?t:"Tüm hatlar"}</b><small>${v?l.map(b=>b.id).join(", "):"Kampüsten kalkan her şey"}</small></span><i>${u.d||w>=60?hm(u.m):w?w+" dk":"Şimdi"}</i></button>`}).join("");
 }
+const SIRA=id=>id.startsWith("KM41")?0:id.startsWith("17L")?1:2; // KM41, 17L, en son KM45
 function okul(c){
   $("sec-ad").textContent=to?TO.find(t=>t[0]==to)[1]:"Tüm hatlar";$("sil").hidden=!to;
-  const r=BUS.filter(b=>!to||b.go.includes(to)).map(b=>({b,u:sirada(b.id,3,c)})).sort((x,y)=>x.u[0].d-y.u[0].d||x.u[0].m-y.u[0].m);
+  const r=BUS.filter(b=>!to||b.go.includes(to)).map(b=>({b,u:sirada(b.id,3,c)})).sort((x,y)=>SIRA(x.b.id)-SIRA(y.b.id)||x.b.id.localeCompare(y.b.id));
   const ne=u=>{const w=u[0].m-c.m,yakin=!u[0].d&&w<60;return{w,yakin,saat:hm(u[0].m),gun:gunAdi(u[0].d,c),sonra:u.slice(1).filter(x=>x.d==u[0].d).map(x=>hm(x.m)).join(", ")}};
   hero("",hm(c.m),tarih.format(new Date()));$("h-ust").textContent="Kampüsten kalkan otobüsler";$("h-ust").hidden=false;enYakin="";
   $("liste").innerHTML=r.map(({b,u})=>{const n=ne(u),a=acik==b.id;return `<div class="oge"><button class="sat" data-hat="${b.id}" aria-expanded="${a}"><b>${b.id}</b><span class="yer">${b.to}</span><span class="ne">${n.yakin?n.w?n.w+" dk":"Şimdi":n.saat}<small>${n.yakin?n.saat:n.gun}</small></span><span class="ok"></span></button>${a?panel(b,c):""}</div>`}).join("");
@@ -231,9 +232,9 @@ try{benim=JSON.parse(oku("kampus-oylar"))??{}}catch{}
 const kimlik=()=>{let k=oku("kampus-no");if(!k){k=crypto.randomUUID();yaz("kampus-no",k)}return k};
 // Yalnızca o günün yemeği, 11:00 ile 19:00 arasında oylanır
 const oyAcik=t=>{const m=now().m;return t==isoGun.format(new Date())&&m>=660&&m<1140};
-function yemekSatir(t,ad,ya){
-  const a=oy&&oyAcik(t),k=t+"|"+ad,[ort,n]=oy?.[t]?.[ad]??[0,0],ben=benim[k],ac=a&&oyAcikAd==k;
-  const ic=`<span>${ya?"<small>ya da</small>":""}<b>${esc(ad)}</b>${ben?`<small>Senin puanın ${+ben}</small>`:""}${ac&&oyHata?`<small role="alert">${oyHata}</small>`:""}</span>${oy&&(n||a)?`<span class="pu${n?" var":""}">${n?`${String(ort).replace(".",",")}<small>${+n} oy</small>`:"Puan ver"}</span>`:""}`;
+function yemekSatir(t,ad,ya,es){ // es: tercihli ana yemeğin diğeri; ona puan verildiyse bu kapanır
+  const kap=oy&&oyAcik(t)&&es&&benim[t+"|"+es]&&!benim[t+"|"+ad],a=oy&&oyAcik(t)&&!kap,k=t+"|"+ad,[ort,n]=oy?.[t]?.[ad]??[0,0],ben=benim[k],ac=a&&oyAcikAd==k;
+  const ic=`<span>${ya?"<small>ya da</small>":""}<b>${esc(ad)}</b>${ben?`<small>Senin puanın ${+ben}</small>`:kap?"<small>Diğer ana yemeğe puan verdin</small>":""}${ac&&oyHata?`<small role="alert">${oyHata}</small>`:""}</span>${oy&&(n||a)?`<span class="pu${n?" var":""}">${n?`${String(ort).replace(".",",")}<small>${+n} oy</small>`:"Puan ver"}</span>`:""}`;
   return `<li>${a?`<button class="ye" data-oy="${esc(k)}" aria-expanded="${ac}">${ic}</button>${ac?`<div class="onluk" role="group" aria-label="${esc(ad)} için puan">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-puan="${i}" aria-pressed="${i==ben}">${i}</button>`).join("")}</div>`:""}`:`<div class="ye">${ic}</div>`}</li>`;
 }
 async function oylariAl(){
@@ -259,7 +260,7 @@ function yemek(){
   for(const b of $("tur").children)b.setAttribute("aria-pressed",b.dataset.tur==tur);
   $("hafta").innerHTML=g.map(x=>`<button data-tarih="${esc(x.tarih)}" aria-pressed="${x.tarih==t}">${gunYaz(x.tarih,{weekday:"short"})}<b>${gunYaz(x.tarih,{day:"numeric"})}</b></button>`).join("");
   const s=g.find(x=>x.tarih==t);
-  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0],[y.alt,1]]:[[y.ad,0]]).map(([ad,ya])=>yemekSatir(t,ad,ya)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun. Oylama 19:00'da biter, o saate kadar puanını değiştirebilirsin.":t<bugun||t==bugun&&now().m>=1140?"Bu günün oylaması bitti.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00 ile 19:00 arasında açık.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
+  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0,y.alt],[y.alt,1,y.ad]]:[[y.ad,0]]).map(([ad,ya,es])=>yemekSatir(t,ad,ya,es)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun. Oylama 19:00'da biter, o saate kadar puanını değiştirebilirsin.":t<bugun||t==bugun&&now().m>=1140?"Bu günün oylaması bitti.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00 ile 19:00 arasında açık.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
 }
 async function menuAl(){
   if(!CANLI||yon!="yemek"||document.hidden||bekle.menu||son.menu&&Date.now()-son.menu<18e5)return;

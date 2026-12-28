@@ -1,4 +1,4 @@
-// Sürüm 9
+// Sürüm 10
 // Kampüse gelinen dört durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK, Haydar Aliyev KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
 // Yemekhane menüsü de adres/?menu=1 ile Marmara SKS sayfasından alınır.
@@ -234,6 +234,11 @@ async function oyVer(istek, env, ctx) {
   const { menu } = await (await menuGetir(istek, ctx)).json();
   if (!Object.values(menu).flat().some(g => g.tarih === tarih && g.yemek.some(y => y.ad === ad || y.alt === ad))) return cevap({ hata: "bu yemek menüde yok" }, 400, 0);
   await tablo(env.DB);
+  // İki ana yemek arasında tercih varsa kişi yalnızca birine oy verir; verdiği puanı değiştirebilir.
+  const es = Object.values(menu).flat().filter(g => g.tarih === tarih).flatMap(g => g.yemek).filter(y => y.alt && y.alt !== y.ad && (y.ad === ad || y.alt === ad)).map(y => y.ad === ad ? y.alt : y.ad);
+  for (const diger of es) {
+    if (await env.DB.prepare("SELECT 1 AS var FROM oy WHERE tarih = ? AND kisi = ? AND ad = ?").bind(tarih, kisi, diger).first()) return cevap({ hata: "diğer ana yemeğe oy verildi" }, 409, 0);
+  }
   await env.DB.prepare("INSERT INTO oy (tarih, ad, kisi, puan) VALUES (?, ?, ?, ?) ON CONFLICT (tarih, ad, kisi) DO UPDATE SET puan = excluded.puan").bind(tarih, ad, kisi, puan).run();
   const t = await env.DB.prepare("SELECT AVG(puan) AS ort, COUNT(*) AS n FROM oy WHERE tarih = ? AND ad = ?").bind(tarih, ad).first();
   return cevap({ sonuc: [Math.round(t.ort * 10) / 10, t.n] }, 200, 0);
