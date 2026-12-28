@@ -1,4 +1,4 @@
-// Sürüm 8
+// Sürüm 9
 // Kampüse gelinen dört durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK, Haydar Aliyev KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
 // Yemekhane menüsü de adres/?menu=1 ile Marmara SKS sayfasından alınır.
@@ -187,7 +187,7 @@ const cevap = (veri, status, sure) => new Response(JSON.stringify(veri), {
 // --- Yemek oylama (1-10) ---
 // Cloudflare D1 veritabanı DB adıyla bağlanınca çalışır; bağlı değilse site oylamayı göstermez.
 // Saklanan: tarih, yemek adı, puan ve tarayıcının ürettiği rastgele numara. IP veya isim tutulmaz.
-const OY_SAATI = 11; // o günün oylaması saat 11.00'de açılır
+const OY_BAS = 11, OY_SON = 19; // yalnızca o günün yemeği, 11.00 ile 19.00 arasında oylanır
 let tabloHazir = false;
 async function tablo(db) {
   if (tabloHazir) return;
@@ -229,7 +229,7 @@ async function oyVer(istek, env, ctx) {
   const { tarih, ad, puan, kisi } = v ?? {};
   if (!Number.isInteger(puan) || puan < 1 || puan > 10 || typeof ad !== "string" || !/^[0-9a-f-]{36}$/.test(kisi)) return cevap({ hata: "geçersiz oy" }, 400, 0);
   const s = istanbul();
-  if (!(tarih < s.gun || (tarih === s.gun && s.saat >= OY_SAATI))) return cevap({ hata: "oylama henüz açılmadı" }, 403, 0);
+  if (tarih !== s.gun || s.saat < OY_BAS || s.saat >= OY_SON) return cevap({ hata: "oylama kapalı" }, 403, 0);
   // Yalnızca yayınlanan menüdeki yemeklere oy verilebilir.
   const { menu } = await (await menuGetir(istek, ctx)).json();
   if (!Object.values(menu).flat().some(g => g.tarih === tarih && g.yemek.some(y => y.ad === ad || y.alt === ad))) return cevap({ hata: "bu yemek menüde yok" }, 400, 0);

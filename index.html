@@ -229,7 +229,8 @@ const gunYaz=(t,o)=>new Intl.DateTimeFormat("tr",{timeZone:"UTC",...o}).format(n
 let oy=null,oyAcikAd="",oyHata="",benim={};
 try{benim=JSON.parse(oku("kampus-oylar"))??{}}catch{}
 const kimlik=()=>{let k=oku("kampus-no");if(!k){k=crypto.randomUUID();yaz("kampus-no",k)}return k};
-const oyAcik=t=>{const b=isoGun.format(new Date());return t<b||t==b&&now().m>=660};
+// Yalnızca o günün yemeği, 11:00 ile 19:00 arasında oylanır
+const oyAcik=t=>{const m=now().m;return t==isoGun.format(new Date())&&m>=660&&m<1140};
 function yemekSatir(t,ad,ya){
   const a=oy&&oyAcik(t),k=t+"|"+ad,[ort,n]=oy?.[t]?.[ad]??[0,0],ben=benim[k],ac=a&&oyAcikAd==k;
   const ic=`<span>${ya?"<small>ya da</small>":""}<b>${esc(ad)}</b>${ben?`<small>Senin puanın ${+ben}</small>`:""}${ac&&oyHata?`<small role="alert">${oyHata}</small>`:""}</span>${oy&&(n||a)?`<span class="pu${n?" var":""}">${n?`${String(ort).replace(".",",")}<small>${+n} oy</small>`:"Puan ver"}</span>`:""}`;
@@ -258,7 +259,7 @@ function yemek(){
   for(const b of $("tur").children)b.setAttribute("aria-pressed",b.dataset.tur==tur);
   $("hafta").innerHTML=g.map(x=>`<button data-tarih="${esc(x.tarih)}" aria-pressed="${x.tarih==t}">${gunYaz(x.tarih,{weekday:"short"})}<b>${gunYaz(x.tarih,{day:"numeric"})}</b></button>`).join("");
   const s=g.find(x=>x.tarih==t);
-  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0],[y.alt,1]]:[[y.ad,0]]).map(([ad,ya])=>yemekSatir(t,ad,ya)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun. Puanını sonra değiştirebilirsin.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00'de açılır.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
+  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0],[y.alt,1]]:[[y.ad,0]]).map(([ad,ya])=>yemekSatir(t,ad,ya)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun. Oylama 19:00'da biter, o saate kadar puanını değiştirebilirsin.":t<bugun||t==bugun&&now().m>=1140?"Bu günün oylaması bitti.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00 ile 19:00 arasında açık.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
 }
 async function menuAl(){
   if(!CANLI||yon!="yemek"||document.hidden||bekle.menu||son.menu&&Date.now()-son.menu<18e5)return;
@@ -292,7 +293,9 @@ async function al(){
     const c=await fetch(CANLI+"?durak="+y,{signal:AbortSignal.timeout(12000)}),v=await c.json();
     // Eski aracı her soruya metro cevabı verir; durak tutmuyorsa kullanma.
     if(!c.ok||!Array.isArray(v.otobusler)||(v.durak??"metro")!=y)throw 0;
-    son[y]={al:Date.now(),zaman:v.zaman,konum:v.kaynak=="konum",belirsiz:+v.belirsiz||0,o:v.otobusler.map(x=>({hat:x.hat,saat:x.saat,dk:+x.dk||0,kesin:x.kesin!==false,nerede:x.nerede??"",durak:+x.durak||0}))};
+    // İETT bazen birkaç otobüse aynı saati yazar; dakikayla tutmayan saat dakikadan hesaplanır.
+    const saatDuzelt=x=>{const p=Object.fromEntries(fmt.formatToParts(v.zaman+(+x.dk||0)*6e4).map(q=>[q.type,q.value])),b=+p.hour*60+ +p.minute,[h,m]=String(x.saat).split(":").map(Number),f=Math.abs(h*60+m-b);return Math.min(f,1440-f)<=2?x.saat:hm(b)};
+    son[y]={al:Date.now(),zaman:v.zaman,konum:v.kaynak=="konum",belirsiz:+v.belirsiz||0,o:v.otobusler.map(x=>({hat:x.hat,saat:saatDuzelt(x),dk:+x.dk||0,kesin:x.kesin!==false,nerede:x.nerede??"",durak:+x.durak||0}))};
   }catch{}
   bekle[y]=false;denendi[y]=true;if(yon=="metro"&&yer==y)ciz(1);
 }
