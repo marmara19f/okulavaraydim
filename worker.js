@@ -1,4 +1,4 @@
-// Sürüm 10
+// Sürüm 11
 // Kampüse gelinen dört durağın (Küçükyalı Metro, Küçükyalı Marmaray, Mimar Sinan KYK, Haydar Aliyev KYK) canlı varış bilgisini İETT'den alıp siteye ileten aracı.
 // Cloudflare Workers'a olduğu gibi yapıştırılır. Şifre veya anahtar gerektirmez.
 // Yemekhane menüsü de adres/?menu=1 ile Marmara SKS sayfasından alınır.
@@ -184,14 +184,20 @@ const cevap = (veri, status, sure) => new Response(JSON.stringify(veri), {
   },
 });
 
-// --- Yemek oylama (1-10) ---
+// --- Yemek oylama (1-5, puan 0 oyu siler) ---
 // Cloudflare D1 veritabanı DB adıyla bağlanınca çalışır; bağlı değilse site oylamayı göstermez.
 // Saklanan: tarih, yemek adı, puan ve tarayıcının ürettiği rastgele numara. IP veya isim tutulmaz.
 const OY_BAS = 11, OY_SON = 19; // yalnızca o günün yemeği, 11.00 ile 19.00 arasında oylanır
 let tabloHazir = false;
 async function tablo(db) {
   if (tabloHazir) return;
-  await db.prepare("CREATE TABLE IF NOT EXISTS oy (tarih TEXT NOT NULL, ad TEXT NOT NULL, kisi TEXT NOT NULL, puan INTEGER NOT NULL, PRIMARY KEY (tarih, ad, kisi)) WITHOUT ROWID").run();
+  // oy5: 5 üzerinden puanlar. İlk sürümde 10 üzerinden verilen oylar (oy tablosu) yarıya bölünüp taşınır.
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS oy (tarih TEXT NOT NULL, ad TEXT NOT NULL, kisi TEXT NOT NULL, puan INTEGER NOT NULL, PRIMARY KEY (tarih, ad, kisi)) WITHOUT ROWID"),
+    db.prepare("CREATE TABLE IF NOT EXISTS oy5 (tarih TEXT NOT NULL, ad TEXT NOT NULL, kisi TEXT NOT NULL, puan REAL NOT NULL, PRIMARY KEY (tarih, ad, kisi)) WITHOUT ROWID"),
+    db.prepare("INSERT OR IGNORE INTO oy5 (tarih, ad, kisi, puan) SELECT tarih, ad, kisi, MAX(1, puan / 2.0) FROM oy"),
+    db.prepare("DELETE FROM oy"),
+  ]);
   tabloHazir = true;
 }
 const istanbul = () => {
@@ -214,7 +220,7 @@ async function oylar(istek, env, ctx) {
   if (hazir) return hazir;
   await tablo(env.DB);
   const ilk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
-  const { results } = await env.DB.prepare("SELECT tarih, ad, AVG(puan) AS ort, COUNT(*) AS n FROM oy WHERE tarih >= ? GROUP BY tarih, ad").bind(ilk).all();
+  const { results } = await env.DB.prepare("SELECT tarih, ad, AVG(puan) AS ort, COUNT(*) AS n FROM oy5 WHERE tarih >= ? GROUP BY tarih, ad").bind(ilk).all();
   const o = {};
   for (const s of results) (o[s.tarih] ??= {})[s.ad] = [Math.round(s.ort * 10) / 10, s.n];
   const c = cevap({ oylar: o }, 200, 30);
@@ -227,20 +233,23 @@ async function oyVer(istek, env, ctx) {
   let v;
   try { v = JSON.parse(metin); } catch { return cevap({ hata: "geçersiz oy" }, 400, 0); }
   const { tarih, ad, puan, kisi } = v ?? {};
-  if (!Number.isInteger(puan) || puan < 1 || puan > 10 || typeof ad !== "string" || !/^[0-9a-f-]{36}$/.test(kisi)) return cevap({ hata: "geçersiz oy" }, 400, 0);
+  if (!Number.isInteger(puan) || puan < 0 || puan > 5 || typeof ad !== "string" || !/^[0-9a-f-]{36}$/.test(kisi)) return cevap({ hata: "geçersiz oy" }, 400, 0);
   const s = istanbul();
   if (tarih !== s.gun || s.saat < OY_BAS || s.saat >= OY_SON) return cevap({ hata: "oylama kapalı" }, 403, 0);
   // Yalnızca yayınlanan menüdeki yemeklere oy verilebilir.
   const { menu } = await (await menuGetir(istek, ctx)).json();
   if (!Object.values(menu).flat().some(g => g.tarih === tarih && g.yemek.some(y => y.ad === ad || y.alt === ad))) return cevap({ hata: "bu yemek menüde yok" }, 400, 0);
   await tablo(env.DB);
+  if (puan === 0) await env.DB.prepare("DELETE FROM oy5 WHERE tarih = ? AND ad = ? AND kisi = ?").bind(tarih, ad, kisi).run();
+  else {
   // İki ana yemek arasında tercih varsa kişi yalnızca birine oy verir; verdiği puanı değiştirebilir.
   const es = Object.values(menu).flat().filter(g => g.tarih === tarih).flatMap(g => g.yemek).filter(y => y.alt && y.alt !== y.ad && (y.ad === ad || y.alt === ad)).map(y => y.ad === ad ? y.alt : y.ad);
   for (const diger of es) {
-    if (await env.DB.prepare("SELECT 1 AS var FROM oy WHERE tarih = ? AND kisi = ? AND ad = ?").bind(tarih, kisi, diger).first()) return cevap({ hata: "diğer ana yemeğe oy verildi" }, 409, 0);
+    if (await env.DB.prepare("SELECT 1 AS var FROM oy5 WHERE tarih = ? AND kisi = ? AND ad = ?").bind(tarih, kisi, diger).first()) return cevap({ hata: "diğer ana yemeğe oy verildi" }, 409, 0);
   }
-  await env.DB.prepare("INSERT INTO oy (tarih, ad, kisi, puan) VALUES (?, ?, ?, ?) ON CONFLICT (tarih, ad, kisi) DO UPDATE SET puan = excluded.puan").bind(tarih, ad, kisi, puan).run();
-  const t = await env.DB.prepare("SELECT AVG(puan) AS ort, COUNT(*) AS n FROM oy WHERE tarih = ? AND ad = ?").bind(tarih, ad).first();
+  await env.DB.prepare("INSERT INTO oy5 (tarih, ad, kisi, puan) VALUES (?, ?, ?, ?) ON CONFLICT (tarih, ad, kisi) DO UPDATE SET puan = excluded.puan").bind(tarih, ad, kisi, puan).run();
+  }
+  const t = await env.DB.prepare("SELECT AVG(puan) AS ort, COUNT(*) AS n FROM oy5 WHERE tarih = ? AND ad = ?").bind(tarih, ad).first();
   return cevap({ sonuc: [Math.round(t.ort * 10) / 10, t.n] }, 200, 0);
 }
 

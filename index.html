@@ -111,7 +111,7 @@ dialog[open]{animation:cik .24s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgr
 <div class="gun iki" id="yer" role="group" aria-label="Nereden" hidden><button data-yer2="metro">Küçükyalı Metro</button><button data-yer2="marmaray">Küçükyalı Marmaray</button><button data-yer2="kyk">Mimar Sinan KYK</button><button data-yer2="aliyev">Haydar Aliyev KYK</button></div>
 <div id="liste"></div>
 <section id="bos" hidden></section>
-<section id="yemek" hidden><div class="gun" id="tur" role="group" aria-label="Menü"><button data-tur="normal">Normal</button><button data-tur="vejetaryen">Vejetaryen</button><button data-tur="vegan">Vegan</button></div><div id="hafta" role="group" aria-label="Gün"></div><div id="tabak"></div>
+<section id="yemek" hidden><div class="gun" id="tur" role="group" aria-label="Menü"><button data-tur="normal">Standart</button><button data-tur="vejetaryen">Vejetaryen</button><button data-tur="vegan">Vegan</button></div><div id="hafta" role="group" aria-label="Gün"></div><div id="tabak"></div>
 <p class="not">Üniversitenin yayınladığı genel haftalık liste. Kampüse göre farklılık olabilir.<span id="oy-not"> Puanlar bu sitedeki öğrencilerin oylarıdır, isim tutulmaz.</span> <a href="https://sks.marmara.edu.tr/yemek">Resmi liste</a></p></section>
 <div id="n-okul"><p class="not">Saatler İETT'nin planlanan kalkışlarıdır (24 Aralık 2026), canlı konum değildir. Resmi tatillerde farklı olabilir. Kalkış durağı: Atatürk Eğitim, İktisat ve İşletme Fakültesi.</p>
 <p class="not">Düz 17L'nin kalkış yeri burası olmadığı için kesin saat veremiyoruz.</p></div>
@@ -228,14 +228,15 @@ const isoGun=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"n
 const gunYaz=(t,o)=>new Intl.DateTimeFormat("tr",{timeZone:"UTC",...o}).format(new Date(t+"T12:00:00Z"));
 // Oylama: oy=null iken (sunucuda veritabanı yoksa) hiç gösterilmez
 let oy=null,oyAcikAd="",oyHata="",benim={};
-try{benim=JSON.parse(oku("kampus-oylar"))??{}}catch{}
+// Eski kayıtlar 10 üzerindendi, 5 üzerine çevrilir
+try{benim=JSON.parse(oku("kampus-oylar5"))??Object.fromEntries(Object.entries(JSON.parse(oku("kampus-oylar"))??{}).map(([k,v])=>[k,Math.max(1,v/2)]))}catch{}
 const kimlik=()=>{let k=oku("kampus-no");if(!k){k=crypto.randomUUID();yaz("kampus-no",k)}return k};
 // Yalnızca o günün yemeği, 11:00 ile 19:00 arasında oylanır
 const oyAcik=t=>{const m=now().m;return t==isoGun.format(new Date())&&m>=660&&m<1140};
 function yemekSatir(t,ad,ya,es){ // es: tercihli ana yemeğin diğeri; ona puan verildiyse bu kapanır
   const kap=oy&&oyAcik(t)&&es&&benim[t+"|"+es]&&!benim[t+"|"+ad],a=oy&&oyAcik(t)&&!kap,k=t+"|"+ad,[ort,n]=oy?.[t]?.[ad]??[0,0],ben=benim[k],ac=a&&oyAcikAd==k;
-  const ic=`<span>${ya?"<small>ya da</small>":""}<b>${esc(ad)}</b>${ben?`<small>Senin puanın ${+ben}</small>`:kap?"<small>Diğer ana yemeğe puan verdin</small>":""}${ac&&oyHata?`<small role="alert">${oyHata}</small>`:""}</span>${oy&&(n||a)?`<span class="pu${n?" var":""}">${n?`${String(ort).replace(".",",")}<small>${+n} oy</small>`:"Puan ver"}</span>`:""}`;
-  return `<li>${a?`<button class="ye" data-oy="${esc(k)}" aria-expanded="${ac}">${ic}</button>${ac?`<div class="onluk" role="group" aria-label="${esc(ad)} için puan">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-puan="${i}" aria-pressed="${i==ben}">${i}</button>`).join("")}</div>`:""}`:`<div class="ye">${ic}</div>`}</li>`;
+  const ic=`<span>${ya?"<small>ya da</small>":""}<b>${esc(ad)}</b>${ben?`<small>Senin puanın ${String(+ben).replace(".",",")}</small>`:kap?"<small>Diğer ana yemeğe puan verdin</small>":""}${ac&&oyHata?`<small role="alert">${oyHata}</small>`:""}</span>${oy&&(n||a)?`<span class="pu${n?" var":""}">${n?`${String(ort).replace(".",",")}<small>${+n} oy</small>`:"Puan ver"}</span>`:""}`;
+  return `<li>${a?`<button class="ye" data-oy="${esc(k)}" aria-expanded="${ac}">${ic}</button>${ac?`<div class="onluk" role="group" aria-label="${esc(ad)} için puan">${[1,2,3,4,5].map(i=>`<button data-puan="${i}" aria-pressed="${i==ben}">${i}</button>`).join("")}</div>`:""}`:`<div class="ye">${ic}</div>`}</li>`;
 }
 async function oylariAl(){
   if(!CANLI||yon!="yemek"||document.hidden||bekle.oy||Date.now()-(son.oyVerdi??0)<45e3)return;bekle.oy=true;
@@ -243,14 +244,15 @@ async function oylariAl(){
   bekle.oy=false;if(yon=="yemek")ciz(1);
 }
 async function oyVer(k,puan){
+  if(puan==benim[k])puan=0; // aynı puana tekrar basmak oyu siler
   const i=k.indexOf("|"),tarih=k.slice(0,i),ad=k.slice(i+1);oyHata="";
   try{
     const c=await fetch(CANLI+"?oy=1",{method:"POST",body:JSON.stringify({tarih,ad,puan,kisi:kimlik()}),signal:AbortSignal.timeout(12000)}),v=await c.json();
     if(!c.ok||!v.sonuc)throw 0;
-    (oy[tarih]??={})[ad]=v.sonuc;son.oyVerdi=Date.now();benim[k]=puan;
+    (oy[tarih]??={})[ad]=v.sonuc;son.oyVerdi=Date.now();if(puan)benim[k]=puan;else delete benim[k];
     const eski=isoGun.format(new Date(Date.now()-14*864e5));for(const x in benim)if(x.slice(0,10)<eski)delete benim[x];
-    yaz("kampus-oylar",JSON.stringify(benim));oyAcikAd="";
-  }catch{oyHata="Puanın kaydedilemedi, tekrar dene."}
+    yaz("kampus-oylar5",JSON.stringify(benim));oyAcikAd="";
+  }catch{oyHata=puan?"Puanın kaydedilemedi, tekrar dene.":"Oyun silinemedi, tekrar dene."}
   ciz(1);
 }
 function yemek(){
@@ -260,7 +262,7 @@ function yemek(){
   for(const b of $("tur").children)b.setAttribute("aria-pressed",b.dataset.tur==tur);
   $("hafta").innerHTML=g.map(x=>`<button data-tarih="${esc(x.tarih)}" aria-pressed="${x.tarih==t}">${gunYaz(x.tarih,{weekday:"short"})}<b>${gunYaz(x.tarih,{day:"numeric"})}</b></button>`).join("");
   const s=g.find(x=>x.tarih==t);
-  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0,y.alt],[y.alt,1,y.ad]]:[[y.ad,0]]).map(([ad,ya,es])=>yemekSatir(t,ad,ya,es)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun. Oylama 19:00'da biter, o saate kadar puanını değiştirebilirsin.":t<bugun||t==bugun&&now().m>=1140?"Bu günün oylaması bitti.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00 ile 19:00 arasında açık.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
+  $("tabak").innerHTML=s?`<ul>${s.yemek.flatMap(y=>y.alt?[[y.ad,0,y.alt],[y.alt,1,y.ad]]:[[y.ad,0]]).map(([ad,ya,es])=>yemekSatir(t,ad,ya,es)).join("")}</ul>${oy?`<p class="not" style="font-weight:400">${oyAcik(t)?"Puan vermek için yemeğe dokun, puanlar 5 üzerinden. Aynı puana tekrar basarsan oyun silinir. Oylama 19:00'da biter.":t<bugun||t==bugun&&now().m>=1140?"Bu günün oylaması bitti.":`Oylama ${t==bugun?"bugün":"o gün"} 11:00 ile 19:00 arasında açık.`}</p>`:""}`:`<p>${g.length?"Gelecek haftanın menüsü henüz yayınlanmadı.":bekle.menu||!denendi.menu?"Yükleniyor":"Menü alınamadı. Aşağıdaki resmi listeden bakabilirsin."}</p>`;
 }
 async function menuAl(){
   if(!CANLI||yon!="yemek"||document.hidden||bekle.menu||son.menu&&Date.now()-son.menu<18e5)return;
